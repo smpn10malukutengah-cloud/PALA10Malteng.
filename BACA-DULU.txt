@@ -1,0 +1,1 @@
+8.8: grafik kepala sekolah memakai data seluruh sekolah dari server (aksi rekap). Server baru wajib di-deploy ulang.

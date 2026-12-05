@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Absensi QR SMPN 10 Maluku Tengah",
+  "short_name": "Absensi QR",
+  "description": "Absensi kartu QR siswa dengan kabar kehadiran otomatis ke WhatsApp orang tua.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e0f4ff",
+  "theme_color": "#0284c7",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Scan kehadiran", "short_name": "Scan", "url": "./index.html?tab=scan", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Rekap bulanan", "short_name": "Rekap", "url": "./index.html?tab=bulanan", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
