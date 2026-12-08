@@ -2265,5 +2265,80 @@ window.X8={cariS(q){q=String(q).toLowerCase();const a=document.getElementById("a
    if(x&&tab===t0){mm.querySelectorAll(".gfk").forEach(e=>e.remove());mm.insertAdjacentHTML("beforeend",x)}}).catch(()=>{})}catch(e){}};
 })();
 </script>
+<script>
+/* v9.0: alat bantu hitung nilai akhir (Kurikulum Merdeka). Data hanya di HP pengguna, tidak disinkronkan. */
+(function(){
+ const ROLE=["guru"],TP={F:"Formatif",S:"Sumatif",A:"Sumatif akhir semester"};
+ const KEY=()=>"hitung_nilai_v1_"+S.currentUser.code;
+ try{IC.hitung="🧮"}catch(e){}
+ const _t=tabs;tabs=function(r){const t=_t(r).slice();if(ROLE.includes(r)){const i=t.findIndex(x=>x.id==="pengaturan");t.splice(i<0?t.length:i,0,{id:"hitung",label:"Hitung nilai"})}return t};
+ let st=null,sel={kelas:"",mapel:""},uid=0;
+ const muat=()=>{try{return JSON.parse(localStorage.getItem(KEY())||"null")||{cfg:{},last:""}}catch(e){return{cfg:{},last:""}}};
+ const simpan=()=>{try{localStorage.setItem(KEY(),JSON.stringify(st))}catch(e){toast("Penyimpanan HP penuh. Unduh CSV dulu.")}};
+ const kunci=()=>sel.kelas+"|"+sel.mapel.trim();
+ const cfg=()=>sel.mapel.trim()?(st.cfg[kunci()]=st.cfg[kunci()]||{mode:"rata",bobot:{F:30,S:40,A:30},batas:75,cols:[],skor:{}}):null;
+ const num=v=>{if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return isFinite(n)&&n>=0&&n<=100?n:null};
+ const rata=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,bulat=x=>Math.floor(x+.5);
+ const murid=()=>act().filter(s=>s.cls===sel.kelas).sort((a,b)=>a.name.localeCompare(b.name));
+ function akhir(c,nis){
+  const sk=c.skor[nis]||{},pakai=c.cols.filter(k=>k.ikut);
+  if(c.mode==="rata"){const v=pakai.map(k=>num(sk[k.id])).filter(x=>x!=null);return v.length?bulat(rata(v)):null}
+  const g={F:[],S:[],A:[]};pakai.forEach(k=>{const v=num(sk[k.id]);if(v!=null)g[k.tipe].push(v)});
+  let t=0,w=0;["F","S","A"].forEach(x=>{const m=rata(g[x]);if(m!=null){t+=m*c.bobot[x];w+=c.bobot[x]}});
+  return w>0?bulat(t/w):null}
+ function ringkas(c,L){
+  const f=L.map(s=>akhir(c,s.nis)).filter(x=>x!=null);
+  if(!f.length)return '<p class="mu">Isi nilai untuk melihat ringkasan kelas.</p>';
+  const b=[["< 60",0],["60–74",0],["75–89",0],["90–100",0]];f.forEach(v=>{b[v<60?0:v<75?1:v<90?2:3][1]++});
+  const mx=Math.max(...b.map(x=>x[1])),bw=f.filter(v=>v<c.batas).length;
+  return '<p>Dinilai: <b>'+f.length+'</b> dari '+L.length+' siswa. Rata-rata kelas: <b>'+(Math.round(rata(f)*10)/10)+'</b>. Tertinggi: <b>'+Math.max(...f)+'</b>. Terendah: <b>'+Math.min(...f)+'</b>. Di bawah batas '+c.batas+': <b>'+bw+'</b>.</p><div class="gf gv" style="height:150px" aria-hidden="true">'+b.map((x,i)=>'<div class="gv-c"><b>'+x[1]+'</b><div class="gv-t"><i style="height:'+(mx?x[1]/mx*100:0)+'%;background:'+["#dc2626","#f59e0b","#2563eb","#16a34a"][i]+'"></i></div><span>'+x[0]+'</span></div>').join("")+'</div>'}
+ const ket=(v,c)=>v==null?"":v<c.batas?'<span style="color:#dc2626;font-weight:700">Perlu bimbingan</span>':'<span style="color:#16a34a;font-weight:700">Tuntas</span>';
+ function tampil(){
+  const m=document.getElementById("main");if(!m)return;
+  const u=S.currentUser,kls=[...new Set(act().map(s=>s.cls).filter(Boolean))].sort();
+  if(!st)st=muat();
+  if(!sel.kelas){const l=(st.last||"").split("|");sel.kelas=(u.role==="wali"&&u.className)||l[0]||kls[0]||"";if(l[0]===sel.kelas)sel.mapel=l.slice(1).join("|")}
+  const c=cfg(),L=murid();
+  let h='<div id="hnRoot">'+hero("Hitung nilai akhir","Alat bantu hitung. Rumus mengikuti pilihan Anda, sesuaikan dengan kebijakan sekolah. Data hanya tersimpan di HP ini dan tidak dikirim ke server.")+
+  '<div class="card" style="margin-top:14px"><h3>Kelas dan mata pelajaran</h3><label>Kelas<select onchange="HN.kelas(this.value)">'+kls.map(k=>'<option'+(k===sel.kelas?' selected':'')+'>'+esc(k)+'</option>').join("")+'</select></label><label style="display:block;margin-top:10px">Mata pelajaran<input value="'+esc(sel.mapel)+'" placeholder="Contoh: IPA" onchange="HN.mapel(this.value)"></label></div>';
+  if(!c){h+='<div class="card" style="margin-top:14px"><p class="mu">Isi nama mata pelajaran untuk mulai.</p></div></div>';m.innerHTML=h;return}
+  h+='<div class="card" style="margin-top:14px"><h3>Cara menghitung</h3><label>Cara pengolahan (Panduan Pembelajaran dan Asesmen)<select onchange="HN.preset(this.value)"><option value="">Pilih untuk mengatur komponen</option><option value="1">Alternatif 1: semua formatif dan sumatif</option><option value="2">Alternatif 2: sebagian formatif dan semua sumatif</option><option value="3">Alternatif 3: hanya sumatif</option></select></label><p class="mu" style="margin-top:6px">Alternatif 2: centang sendiri formatif yang ikut dihitung di daftar komponen.</p>'+
+  '<label style="display:block;margin-top:10px">Rumus nilai akhir<select onchange="HN.mode(this.value)"><option value="rata"'+(c.mode==="rata"?' selected':'')+'>Rata-rata komponen yang dihitung</option><option value="bobot"'+(c.mode==="bobot"?' selected':'')+'>Pembobotan per jenis</option></select></label>';
+  if(c.mode==="bobot"){const j=c.bobot.F+c.bobot.S+c.bobot.A;h+='<div class="row" style="margin-top:10px;gap:10px">'+["F","S","A"].map(t=>'<label style="flex:1">'+TP[t]+' (%)<input type="number" inputmode="numeric" min="0" max="100" value="'+c.bobot[t]+'" onchange="HN.bobot(\''+t+'\',this.value)"></label>').join("")+'</div><p class="mu" style="margin-top:6px">Total bobot: <b>'+j+'%</b>'+(j!==100?' (sebaiknya 100%)':'')+'. Jenis yang belum ada nilainya dilewati dan bobot sisanya dibagi ulang.</p>'}
+  h+='<label style="display:block;margin-top:10px">Batas ketuntasan<input type="number" inputmode="numeric" min="0" max="100" value="'+c.batas+'" onchange="HN.batas(this.value)"></label></div>'+
+  '<div class="card" style="margin-top:14px"><h3>Komponen penilaian</h3>'+(c.cols.length?c.cols.map(k=>'<div class="row" style="gap:8px;align-items:center;margin-top:8px"><input value="'+esc(k.nama)+'" style="flex:2" aria-label="Nama komponen" onchange="HN.nama(\''+k.id+'\',this.value)"><select style="flex:2" aria-label="Jenis" onchange="HN.tipe(\''+k.id+'\',this.value)">'+Object.keys(TP).map(t=>'<option value="'+t+'"'+(k.tipe===t?' selected':'')+'>'+TP[t]+'</option>').join("")+'</select><label style="flex:none"><input type="checkbox"'+(k.ikut?' checked':'')+' onchange="HN.ikut(\''+k.id+'\',this.checked)"> Dihitung</label><button type="button" class="bs sm" aria-label="Hapus komponen" onclick="HN.del(\''+k.id+'\')">✕</button></div>').join(""):'<p class="mu">Belum ada komponen. Tambahkan nilai formatif atau sumatif.</p>')+'<p style="margin-top:10px"><button type="button" class="bp sm" onclick="HN.add()">+ Tambah komponen</button></p></div>';
+  if(!L.length)h+='<div class="card" style="margin-top:14px"><p class="mu">Belum ada siswa di kelas ini.</p></div>';
+  else{h+='<div class="card" style="margin-top:14px"><h3>Nilai siswa (0–100)</h3><div class="tw" style="overflow-x:auto"><table><thead><tr><th>Nama</th>'+c.cols.map(k=>'<th>'+esc(k.nama)+(k.ikut?'':' <small>(tidak dihitung)</small>')+'</th>').join("")+'<th>Nilai akhir</th><th>Keterangan</th></tr></thead><tbody>'+L.map((s,i)=>{const sk=c.skor[s.nis]||{},a=akhir(c,s.nis);return '<tr><td>'+esc(s.name)+'</td>'+c.cols.map(k=>'<td><input type="number" inputmode="decimal" min="0" max="100" step="any" style="width:76px" value="'+esc(sk[k.id]==null?"":sk[k.id])+'" aria-label="'+esc(s.name+" "+k.nama)+'" data-i="'+i+'" data-c="'+k.id+'" oninput="HN.skor(this)"></td>').join("")+'<td id="hnA'+i+'"><b>'+(a==null?"–":a)+'</b></td><td id="hnK'+i+'">'+ket(a,c)+'</td></tr>'}).join("")+'</tbody></table></div></div>'+
+  '<div class="card" style="margin-top:14px"><h3>Ringkasan kelas</h3><div id="hnStat">'+ringkas(c,L)+'</div></div>'+
+  '<div class="card" style="margin-top:14px"><div class="row" style="gap:10px"><button type="button" class="bp" onclick="HN.csv()">Unduh CSV (untuk e-Rapor atau Excel)</button><button type="button" class="bs" onclick="HN.reset()">Hapus data pelajaran ini</button></div><p class="mu" style="margin-top:8px">Unduh CSV secara berkala sebagai cadangan, karena data hanya ada di HP ini.</p></div>'}
+  m.innerHTML=h+'</div>'}
+ const ulang=()=>{st.last=kunci();simpan();tampil()};
+ window.HN={
+  kelas(v){sel.kelas=v;sel.mapel="";const p=Object.keys(st.cfg).filter(k=>k.split("|")[0]===v);if(p.length)sel.mapel=p[0].split("|").slice(1).join("|");ulang()},
+  mapel(v){sel.mapel=v.trim();ulang()},
+  mode(v){cfg().mode=v==="bobot"?"bobot":"rata";ulang()},
+  bobot(t,v){cfg().bobot[t]=Math.max(0,Math.min(100,Number(v)||0));ulang()},
+  batas(v){cfg().batas=Math.max(0,Math.min(100,Number(v)||0));ulang()},
+  add(){const c=cfg(),n=c.cols.length+1;c.cols.push({id:"c"+Date.now().toString(36)+(uid++),nama:"Nilai "+n,tipe:"F",ikut:true});ulang()},
+  del(id){if(!confirm("Hapus komponen ini beserta nilainya?"))return;const c=cfg();c.cols=c.cols.filter(k=>k.id!==id);Object.keys(c.skor).forEach(n=>delete c.skor[n][id]);ulang()},
+  nama(id,v){const k=cfg().cols.find(x=>x.id===id);if(k)k.nama=v.trim()||k.nama;ulang()},
+  tipe(id,v){const k=cfg().cols.find(x=>x.id===id);if(k&&TP[v])k.tipe=v;ulang()},
+  ikut(id,b){const k=cfg().cols.find(x=>x.id===id);if(k)k.ikut=!!b;ulang()},
+  preset(v){if(!v)return;cfg().cols.forEach(k=>{if(v==="1")k.ikut=true;else if(v==="3")k.ikut=k.tipe!=="F";else if(k.tipe!=="F")k.ikut=true});ulang()},
+  skor(el){const c=cfg(),L=murid(),s=L[+el.dataset.i];if(!s)return;(c.skor[s.nis]=c.skor[s.nis]||{})[el.dataset.c]=el.value;st.last=kunci();simpan();
+   const a=akhir(c,s.nis),i=el.dataset.i;document.getElementById("hnA"+i).innerHTML="<b>"+(a==null?"–":a)+"</b>";document.getElementById("hnK"+i).innerHTML=ket(a,c);document.getElementById("hnStat").innerHTML=ringkas(c,L)},
+  reset(){if(!confirm("Hapus semua nilai dan pengaturan untuk "+sel.kelas+" "+sel.mapel+"? Tidak bisa dibatalkan."))return;delete st.cfg[kunci()];sel.mapel="";ulang()},
+  _csv(){const c=cfg(),q=x=>'"'+String(x==null?"":x).replace(/"/g,'""')+'"',r=[["NIS","Nama"].concat(c.cols.map(k=>k.nama+" ("+TP[k.tipe]+(k.ikut?"":", tidak dihitung")+")"),["Nilai akhir","Keterangan"]).map(q).join(",")];
+   murid().forEach(s=>{const a=akhir(c,s.nis),sk=c.skor[s.nis]||{};r.push([s.nis,s.name].concat(c.cols.map(k=>sk[k.id]),[a==null?"":a,a==null?"":a<c.batas?"Perlu bimbingan":"Tuntas"]).map(q).join(","))});return"\ufeff"+r.join("\r\n")},
+  csv(){const b=new Blob([HN._csv()],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=("nilai-"+sel.kelas+"-"+sel.mapel+".csv").replace(/[^\w.\-]+/g,"_");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ };
+ const _m=main;main=function(){
+  if(tab==="hitung"&&S.currentUser&&ROLE.includes(S.currentUser.role)){
+   const r=document.getElementById("hnRoot"),f=document.activeElement;
+   if(r&&f&&r.contains(f)&&f.tagName==="INPUT")return;
+   try{tampil()}catch(e){console.error(e)}return}
+  return _m.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>

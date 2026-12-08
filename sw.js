@@ -1,5 +1,5 @@
 /* Service worker Absensi QR. Naikkan nomor versi saat berkas aplikasi diperbarui. */
-const V = "absensi-qr-v8.9";
+const V = "absensi-qr-v9.1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "panduan-instal.html",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "logo-sekolah.png"];
 const CDN = [
