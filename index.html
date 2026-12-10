@@ -468,7 +468,7 @@ function saveCorr(e){e.preventDefault();const s=S.students.find(x=>x.nis===$("cn
 function allPresent(){const w=scoped().filter(s=>!s.status);w.forEach(s=>{S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:s.name+" ("+s.nis+")",o:s.status,n:"Hadir",reason:"Tandai hadir sekelas"});s.status="Hadir";if(!s.time||s.time==="-")s.time=now();s.note="Hadir (ditandai guru)";pushWA(s,"Pembaruan guru")});save();main();toast(w.length?w.length+" siswa ditandai hadir.":"Tidak ada status yang perlu diubah.")}
 function del(n){if(!["guru","wali","admin"].includes(S.currentUser.role))return;const s=S.students.find(x=>x.nis===n),r=prompt("Alasan penghapusan sementara (wajib):");if(!r||!r.trim()){toast("Alasan wajib diisi.");return}s.deleted=true;S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:s.name+" ("+n+")",o:s.status,n:"Dihapus",reason:r.trim()});save();main();toast("Data dipindahkan ke recycle bin.")}
 function restore(n){if(S.currentUser.role!=="admin")return;const s=S.students.find(x=>x.nis===n);if(!s)return;s.deleted=false;S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:s.name+" ("+n+")",o:"Dihapus",n:"Dipulihkan",reason:"Dipulihkan oleh administrator"});save();main();toast(s.name+" dipulihkan.")}
-function addStu(e){e.preventDefault();const n=$("nS").value.trim(),w=normWA($("nW").value);if(!/^\d{4,20}$/.test(n)){toast("NIS harus berupa angka (minimal 4 digit).");return}if(S.students.some(s=>s.nis===n)){toast("NIS "+n+" sudah terdaftar.");return}if(w.length<10||w.length>15){toast("Nomor WA tidak valid. Contoh: 6281234567890.");return}const q=$("nQ").value.trim();if(/[|\s]/.test(q)){toast("Kode QR tidak boleh memakai spasi atau tanda |.");return}if(S.students.some(x=>(x.qrCode||x.nis)===(q||n))){toast("Kode QR itu sudah dipakai siswa lain.");return}S.students.push({qrCode:q,nis:n,name:$("nN").value.trim(),cls:$("nC").value.trim(),wa:w,status:"",time:"-",note:"Belum hadir",narr:"Baik",deleted:false});save();main();toast("Siswa ditambahkan.")}
+function addStu(e){e.preventDefault();const n=$("nS").value.trim(),w=normWA($("nW").value);if(!/^\d+$/.test(n)){toast("NIS harus berupa angka.");return}if(S.students.some(s=>s.nis===n)){toast("NIS "+n+" sudah terdaftar.");return}if(w.length<10||w.length>15){toast("Nomor WA tidak valid. Contoh: 6281234567890.");return}const q=$("nQ").value.trim();if(/[|\s]/.test(q)){toast("Kode QR tidak boleh memakai spasi atau tanda |.");return}if(S.students.some(x=>(x.qrCode||x.nis)===(q||n))){toast("Kode QR itu sudah dipakai siswa lain.");return}S.students.push({qrCode:q,nis:n,name:$("nN").value.trim(),cls:$("nC").value.trim(),wa:w,status:"",time:"-",note:"Belum hadir",narr:"Baik",deleted:false});save();main();toast("Siswa ditambahkan.")}
 function saveSP(e){e.preventDefault();Object.assign(S.sp,{appName:$("spA").value.trim(),schoolName:$("spS").value.trim(),npsn:$("spN").value.trim(),year:$("spY").value.trim(),address:$("spAd").value.trim(),phone:$("spP").value.trim(),principal:$("spK").value.trim()});save();main();toast("Identitas sekolah diperbarui.")}
 function logoUp(e){const f=e.target.files[0];if(!f)return;if(f.size>500000){toast("Logo terlalu besar. Pakai gambar di bawah 500 KB.");return}const r=new FileReader();r.onload=()=>{S.sp.logo=r.result;save();main();toast("Logo terpasang.")};r.readAsDataURL(f)}
 function resetPw(c){const u=S.users.find(x=>x.code===c),p=prompt("Kata sandi baru untuk "+u.name+":");if(!p||!p.trim())return;if(p.trim().length<8){toast("Sandi minimal 8 karakter.");return}u.pass=p.trim();save();toast("Sandi "+c+" diperbarui.")}
@@ -538,7 +538,7 @@ const principalName=()=>S.sp.principal||((S.users.find(u=>u.role==="kepsek"&&u.a
 function rndQ(){const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",a=new Uint32Array(8);crypto.getRandomValues(a);return Array.from(a,x=>c[x%c.length]).join("")}
 function stuEdit(n){if(S.currentUser.role!=="admin")return;const s=S.students.find(x=>x.nis===n);if(!s)return;$("eO").value=n;$("eN").value=s.name;$("eS").value=n;clsSet("eC",s.cls);$("eW").value=s.wa;$("eQ").value=s.qrCode||"";openM("stuM")}
 function stuSave(e){e.preventDefault();if(S.currentUser.role!=="admin")return;const o=$("eO").value,s=S.students.find(x=>x.nis===o),n=$("eS").value.trim(),w=normWA($("eW").value),q=$("eQ").value.trim();
- if(!/^\d{4,20}$/.test(n)){toast("NIS harus berupa angka (minimal 4 digit).");return}
+ if(!/^\d+$/.test(n)){toast("NIS harus berupa angka.");return}
  if(S.students.some(x=>x!==s&&x.nis===n)){toast("NIS "+n+" sudah dipakai siswa lain.");return}
  if(w.length<10||w.length>15){toast("Nomor WA tidak valid. Contoh: 6281234567890.");return}
  if(/[|\s]/.test(q)){toast("Kode QR tidak boleh memakai spasi atau tanda |.");return}
@@ -1512,7 +1512,7 @@ function olah(B){
   const [nis,nama,cls,wa,qr]=[0,1,2,3,4].map(k=>String(r[k]||"").trim()),no=i+2;
   if(!nis&&!nama)return;if(/^CONTOH/i.test(nama))return;
   const w=normWA(wa);
-  if(!/^\d{4,20}$/.test(nis))return gagal.push("Baris "+no+": NIS harus angka, minimal 4 digit.");
+  if(!/^\d+$/.test(nis))return gagal.push("Baris "+no+": NIS harus berupa angka.");
   if(!nama||!cls)return gagal.push("Baris "+no+": nama dan kelas wajib diisi.");
   if(/e\+/i.test(wa)||w.length<10||w.length>15)return gagal.push("Baris "+no+": nomor WA tidak valid.");
   const s=S.students.find(x=>x.nis===nis),kode=qr||(s&&s.qrCode)||"";
