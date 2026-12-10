@@ -1,4 +1,4 @@
-ABSENSI QR SMPN 10 MALUKU TENGAH - VERSI 9.5
+ABSENSI QR SMPN 10 MALUKU TENGAH - VERSI 9.6.1
 
 Isi: 10 berkas di satu tingkat. Unggah semuanya ke GitHub (Add file > Upload files).
 Kode server (server-absensi.gs) TIDAK termasuk zip ini dan jangan diunggah ke GitHub.
@@ -11,3 +11,6 @@ grafik batang tegak, NIP kepala sekolah di cetak laporan, sw.js diperbaiki.
 9.3: Hitung nilai mengikuti Panduan Pembelajaran dan Asesmen 2025 (menurut sumber sekunder): formatif tidak dihitung bawaan, rumus rata-rata / pembobotan / persentase ketercapaian TP, keterangan capaian tanpa istilah KKM. Cocokkan dengan kebijakan sekolah.
 9.4: "Disusun oleh" diganti "Created by"; label "Wali murid" di Tentang aplikasi diganti "Fungsi utama".
 9.5: label "Layanan" dengan kalimat fungsi aplikasi yang lengkap; kartu Komunitas dihapus dari halaman bantuan.
+9.5.1-9.5.3: NIS tanpa batas minimal digit; sw.js ambil dari internet dulu (versi baru langsung terbaca); guru bisa menghapus pertemuan sendiri (server-absensi.gs perlu diperbarui agar grafik ikut benar).
+9.6.0: petugas scan bisa mengatur Jam masuk dan Jam pulang langsung di halaman Scan (kartu "Jam sekolah"). Scan pulang sebelum jam pulang ditandai "Pulang awal" dan ikut di pesan WA orang tua. HP petugas yang mengubah jam memakai jam sendiri, tidak ditimpa sinkron dari admin.
+9.6.1: semua pesan WA ke orang tua dari akun guru/wali (laporan kehadiran, pengingat belum hadir, koreksi status, tandai hadir/alpa sekelas, pesan manual) terkirim otomatis lewat gateway bila sudah diatur; bila gateway belum diatur tetap membuka WhatsApp seperti biasa.
