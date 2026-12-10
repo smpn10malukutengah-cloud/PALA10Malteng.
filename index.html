@@ -284,6 +284,7 @@ body[data-role=wali][data-page]{--a1:#9a3412;--a2:#c2410c;--a3:#fde047}
    <button class="bp" data-l="btn" style="background:#0b4f6c">Masuk</button>
   </form>
   <p data-l="note" class="mu" style="margin-top:12px;text-align:center;display:none"></p><div id="quickWrap" style="display:none"><div id="quick"></div></div>
+  <p class="mu" style="margin-top:14px;text-align:center;font-size:11px;opacity:.7">Versi 9.5.3</p>
  </div>
 </section>
 
@@ -1384,7 +1385,7 @@ async function segarkan(){
 const kelasGuru=()=>{const u=S.currentUser,L=u.levels&&u.levels.length?u.levels:null;
  return [...new Set(act().filter(s=>!L||!lvOf(s.cls)||L.includes(lvOf(s.cls))).map(s=>s.cls))].sort()};
 const idRec=()=>[S.currentUser.code,f.tgl,wlK(f.cls),f.jam].join("|");
-function muat(){const x=R.find(y=>y.id===idRec());f.rows=x?Object.assign({},x.rows):{};f.materi=x?x.materi||"":""}
+function muat(){const x=R.find(y=>y.id===idRec()&&!y.hapus);f.rows=x?Object.assign({},x.rows):{};f.materi=x?x.materi||"":""}
 function set(k,v){f[k]=v;if(k!=="mapel"&&k!=="materi"){muat();main()}}
 function tandai(n,v){f.rows[n]=v;main()}
 const siswaKelas=()=>act().filter(s=>wlK(s.cls)===wlK(f.cls)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1403,12 +1404,12 @@ function simpan(){
  toast("Absensi tersimpan. Kehadiran Anda tercatat.");main();segarkan();
 }
 const hitung=x=>STS.map(k=>k+" "+Object.values(x.rows).filter(v=>v===k).length).join(" • ");
-const kartu=(x,guru)=>'<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>'+(guru?esc(x.gname)+" • ":"")+esc(x.cls)+" • jam ke-"+esc(x.jamKe)+'</b><div class="mu">'+esc(x.tgl)+" • disimpan "+esc(x.jam)+" • "+esc(x.mapel)+(x.materi?" • "+esc(x.materi):"")+'</div><div style="font-size:13px">'+hitung(x)+(x.terkirim?"":' • <b>belum terkirim</b>')+'</div></div>';
+const kartu=(x,guru,bisaHapus)=>'<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>'+(guru?esc(x.gname)+" • ":"")+esc(x.cls)+" • jam ke-"+esc(x.jamKe)+'</b><div class="mu">'+esc(x.tgl)+" • disimpan "+esc(x.jam)+" • "+esc(x.mapel)+(x.materi?" • "+esc(x.materi):"")+'</div><div style="font-size:13px">'+hitung(x)+(x.terkirim?"":' • <b>belum terkirim</b>')+'</div>'+(bisaHapus?'<div style="margin-top:6px"><button class="bs sm" style="color:#b91c1c;border-color:#b91c1c" onclick="Pel.hapus(decodeURIComponent(\''+encodeURIComponent(x.id)+'\'))">Hapus pertemuan ini</button></div>':'')+'</div>';
 function viewGuru(){
  const u=S.currentUser,K2=kelasGuru();
  if(f.tgl!==todayS()||f.guru!==u.code){f={cls:"",jam:"1",mapel:u.subject||"",tgl:todayS(),rows:{},materi:"",guru:u.code}}
  if(!K2.includes(f.cls)){f.cls=K2[0]||"";muat()}
- const a=siswaKelas(),ada=R.some(y=>y.id===idRec()),mine=R.filter(x=>x.guru===u.code).sort((p,q)=>q.ubah.localeCompare(p.ubah)).slice(0,10);
+ const a=siswaKelas(),ada=R.some(y=>y.id===idRec()&&!y.hapus),mine=R.filter(x=>x.guru===u.code&&!x.hapus).sort((p,q)=>q.ubah.localeCompare(p.ubah)).slice(0,10);
  const opt=(l,v)=>l.map(o=>'<option'+(String(o)===String(v)?" selected":"")+'>'+esc(o)+'</option>').join("");
  return hero("Absen mengajar","Isi setiap masuk kelas. Kehadiran Anda ikut tercatat.")+
  (K2.length?'<div class="card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:10px">'+
@@ -1421,11 +1422,11 @@ function viewGuru(){
  a.map((s,i)=>'<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>'+esc(s.name)+'</b><div class="row" style="margin-top:6px">'+STS.map(k=>'<button class="'+(f.rows[s.nis]===k?"bp":"bs")+' sm" aria-pressed="'+(f.rows[s.nis]===k)+'" onclick="Pel.tandai(siswaPel['+i+'],\''+k+'\')">'+k+'</button>').join("")+'</div></div>').join("")+
  '<button class="bp" style="margin-top:12px;width:100%" onclick="Pel.simpan()">'+(ada?"Simpan perubahan":"Simpan absensi")+'</button></div>'
  :'<div class="card" style="margin-bottom:14px"><p>Belum ada data siswa untuk tingkat yang Anda ajar.</p></div>')+
- '<div class="card"><h3>Pertemuan saya</h3><p class="mu">'+esc(info)+'</p>'+(mine.map(x=>kartu(x)).join("")||'<p class="mu">Belum ada.</p>')+'</div>';
+ '<div class="card"><h3>Pertemuan saya</h3><p class="mu">'+esc(info)+'</p>'+(mine.map(x=>kartu(x,false,true)).join("")||'<p class="mu">Belum ada.</p>')+'</div>';
 }
 
 /* ---- admin & kepala sekolah ---- */
-const bulanIni=()=>R.filter(x=>x.tgl.slice(0,7)===bulan).sort((p,q)=>(q.tgl+q.jam).localeCompare(p.tgl+p.jam));
+const bulanIni=()=>R.filter(x=>!x.hapus&&x.tgl.slice(0,7)===bulan).sort((p,q)=>(q.tgl+q.jam).localeCompare(p.tgl+p.jam));
 function viewRekap(){
  if(!bulan)bulan=todayS().slice(0,7);
  const L=bulanIni(),per={};L.forEach(x=>{const p=per[x.guru]=per[x.guru]||{n:x.gname,j:0,h:new Set()};p.j++;p.h.add(x.tgl)});
@@ -1440,7 +1441,16 @@ function csv(){
  dlCsv("kehadiran-guru-"+bulan+".csv",[S.sp.schoolName,"KEHADIRAN GURU MATA PELAJARAN","Bulan: "+bulan],[["Tanggal","Disimpan","Guru","Kelas","Jam ke","Mapel","Materi","Hadir","Izin","Sakit","Alpa"]].concat(L.map(x=>[x.tgl,x.jam,aman(x.gname),aman(x.cls),x.jamKe,aman(x.mapel),aman(x.materi),n(x,"Hadir"),n(x,"Izin"),n(x,"Sakit"),n(x,"Alpa")])),{role:"Kepala Sekolah",name:S.sp.principal||"",id:""},{role:"Administrator",name:"",id:""});
 }
 
-window.Pel={set,semua,simpan,segarkan,csv,tandai,bulan:v=>{bulan=v||todayS().slice(0,7);main();segarkan()}};
+function hapus(id){
+ const u=S.currentUser,x=R.find(y=>y.id===id&&!y.hapus);
+ if(!x||!u||x.guru!==u.code){toast("Pertemuan tidak ditemukan atau bukan milik Anda.");return}
+ if(!confirm("Hapus absensi "+x.cls+" jam ke-"+x.jamKe+" tanggal "+x.tgl+" ("+x.mapel+")? Pertemuan ini tidak ikut terhitung lagi."))return;
+ /* ditandai hapus (bukan dibuang) supaya server dan HP lain ikut menghapusnya saat sinkron */
+ Object.assign(x,{hapus:true,rows:{},materi:"",ubah:new Date().toISOString(),terkirim:false});
+ if(!simpanLokal())return;
+ muat();toast("Pertemuan dihapus.");main();segarkan();
+}
+window.Pel={set,semua,simpan,hapus,segarkan,csv,tandai,bulan:v=>{bulan=v||todayS().slice(0,7);main();segarkan()}};
 const _tabs=tabs;
 tabs=function(r){const t=_tabs(r).slice();
  if(r==="guru")t.unshift({id:"mengajar",label:"Absen mengajar"});
@@ -2057,7 +2067,7 @@ function hitung(L,cocok){
 const PASANG={kepsek:{dash:"siswa",rekapkls:"siswa",bulanan:"siswa",kguru:"guru",uasabs:"uas"},guru:{mengajar:"guru",belum:"siswa",bulanan:"siswa",uas:"uas"},wali:{walidash:"siswa",wsiswa:"siswa",lapor:"siswa",uasabs:"uas"},siswa:{rekapsiswa:"siswa"},ortu:{wa:"siswa",bulanan:"siswa"}};
 const JUDUL={siswa:"Grafik kehadiran siswa",guru:"Grafik pertemuan mengajar",uas:"Grafik kehadiran ujian"};
 const NOTE={siswa:"Hadir, terlambat, dan dinas dihitung hadir. Absensi dari HP lain ikut dihitung bila sinkron aktif.",guru:"Jumlah pertemuan yang disimpan guru. Hanya data yang sudah ada di HP ini.",uas:"Persentase siswa yang hadir ujian, dari data di HP ini."};
-const pel=()=>{try{return JSON.parse(localStorage.getItem("absensi_pel_v1"))||[]}catch(e){return[]}};
+const pel=()=>{try{return(JSON.parse(localStorage.getItem("absensi_pel_v1"))||[]).filter(x=>!(x&&x.hapus))}catch(e){return[]}};
 function view(jenis,penuh){
  const u=S.currentUser,anak=u.role==="siswa"||u.role==="ortu";
  const P=pel().filter(x=>u.role!=="guru"||x.guru===u.code);
@@ -2248,7 +2258,7 @@ window.X8={cariS(q){q=String(q).toLowerCase();const a=document.getElementById("a
    if(b.per.length){
     if(!anak)h+=bar("Kehadiran per hari, "+ym,b.per,"%",100,"Persentase siswa yang hadir, terlambat, atau dinas pada tiap tanggal.");
     h+=bar("Jumlah per status, "+ym,Object.keys(b.tot).map(k=>({l:k,v:b.tot[k],c:W[k]})),"",0,anak?"Rekap kehadiran ananda bulan ini.":"Total seluruh siswa pada bulan ini.")}}
-  else if(tab==="kguru"){let P=[];try{P=JSON.parse(localStorage.getItem("absensi_pel_v1")||"[]")}catch(e){}
+  else if(tab==="kguru"){let P=[];try{P=JSON.parse(localStorage.getItem("absensi_pel_v1")||"[]").filter(x=>!(x&&x.hapus))}catch(e){}
    const ym=bulanDipilih(),g={};
    P.filter(x=>x&&typeof x.tgl==="string"&&x.tgl.startsWith(ym)).forEach(x=>{const k=x.gname||x.guru||"?";g[k]=(g[k]||0)+1});
    const it=Object.keys(g).map(k=>({l:k,v:g[k]})).sort((a,b)=>b.v-a.v);

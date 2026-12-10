@@ -1,1 +1,13 @@
-8.8: grafik kepala sekolah memakai data seluruh sekolah dari server (aksi rekap). Server baru wajib di-deploy ulang.
+ABSENSI QR SMPN 10 MALUKU TENGAH - VERSI 9.5
+
+Isi: 10 berkas di satu tingkat. Unggah semuanya ke GitHub (Add file > Upload files).
+Kode server (server-absensi.gs) TIDAK termasuk zip ini dan jangan diunggah ke GitHub.
+
+Baru di 9.0: tab "Hitung nilai" untuk guru (tidak untuk wali kelas) (alat bantu hitung nilai akhir).
+Datanya hanya di HP pengguna dan tidak dikirim ke server. Unduh CSV secara berkala.
+Perubahan lain sejak 8.4: QR acak wajib, satu kedatangan per hari, orang tua hanya melihat anaknya,
+grafik batang tegak, NIP kepala sekolah di cetak laporan, sw.js diperbaiki.
+9.2: Hitung nilai bisa disimpan sebagai PDF; tampilan laptop (layar 1024 px ke atas) memakai menu samping dan isi lebar. Tampilan HP tidak berubah.
+9.3: Hitung nilai mengikuti Panduan Pembelajaran dan Asesmen 2025 (menurut sumber sekunder): formatif tidak dihitung bawaan, rumus rata-rata / pembobotan / persentase ketercapaian TP, keterangan capaian tanpa istilah KKM. Cocokkan dengan kebijakan sekolah.
+9.4: "Disusun oleh" diganti "Created by"; label "Wali murid" di Tentang aplikasi diganti "Fungsi utama".
+9.5: label "Layanan" dengan kalimat fungsi aplikasi yang lengkap; kartu Komunitas dihapus dari halaman bantuan.
