@@ -1929,7 +1929,7 @@ if(S.currentUser)render();
 <script>
 /* Sinkron data antar HP (laporan, nilai, catatan, UAS, pengumuman) lewat Google Sheet + Apps Script, dan fitur Pengumuman. */
 (function(){
-const COL=["reports","nilai","catatan","uas","pengumuman"],KC="sinkron_cfg_v1",KM="sinkron_meta_v1";
+const COL=["reports","nilai","catatan","uas","pengumuman","kasus","jadwal","nowa"],KC="sinkron_cfg_v1",KM="sinkron_meta_v1";
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 S.pengumuman=S.pengumuman||[];
 const cfg=()=>{const c=J(KC,{});return c.url&&c.k?c:null};
@@ -2166,7 +2166,7 @@ async function sinkron(){
     if(m.snap[d+"|"+n]!==S.hist[d][n])kirim.push([d,n,S.hist[d][n]]);
    }));
    for(let i=0;i<kirim.length;i+=3000){const p=kirim.slice(i,i+3000);await api(c,{aksi:"harian_kirim",data:p});p.forEach(x=>m.snap[x[0]+"|"+x[1]]=x[2])}
-   if((S.batal||[]).length){await api(c,{aksi:"harian_kirim",data:S.batal});S.batal.forEach(x=>delete m.snap[x[0]+"|"+x[1]]);S.batal=[]}
+   if((S.batal||[]).length){await api(c,{aksi:"harian_kirim",data:S.batal.filter(x=>!(S.hist[x[0]]||{})[x[1]])});S.batal.forEach(x=>delete m.snap[x[0]+"|"+x[1]]);S.batal=[]}
    m.penuh=true;ingat(m);
   }
   if(u&&u.role==="guru"){ket="Akun guru hanya memuat absen mapelnya sendiri.";return}
@@ -2179,7 +2179,7 @@ async function sinkron(){
    m.snap[k]=v;if(ada===v)return;
    const s=d===S.day&&S.students.find(x=>x.nis===n&&!x.deleted),[st,jam]=String(v).split("|");
    if(s){s.status=st;s.time=jam||"-";s.note=st+" (dari HP lain)";if(st==="Hadir"||st==="Terlambat")s.src="scan"}
-   (S.hist[d]=S.hist[d]||{})[n]=v;ubah=true;
+   (S.hist[d]=S.hist[d]||{})[n]=v;if(!v){delete S.hist[d][n];if(s)s.note="Belum hadir"}ubah=true;
   });
   m.sejak=j.t;ingat(m);
   ket="Absensi harian tersinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:TZ})+".";
@@ -2414,7 +2414,7 @@ tabs=function(r){
  const add=(id,label)=>{if(!t.some(x=>x.id===id))t.splice(t.length-1,0,{id,label})};
  if(["admin","kepsek","wali"].includes(r))add("lapharian","Laporan harian & bulanan");
  if(["guru","wali","kepsek"].includes(r))add("kasus",r==="kepsek"?"Kesiswaan":"Lapor kesiswaan");
- add("umum","Pengumuman");
+ t=t.filter(x=>x.id!=="info");add("umum","Pengumuman");
  if(["admin","siswa","ortu"].includes(r))add("jadwal","Jadwal pelajaran");
  return t};
 
@@ -2432,13 +2432,13 @@ lapharian(){snap();tgl=tgl||hr();bln=bln||hr().slice(0,7);
  card('<h3>Rekapan bulanan</h3><input type="month" value="'+bln+'" onchange="V97.bln(this.value)">'+tbl(bulanan())+btn("V97.csv(1)","Unduh rekapan"))},
 kasus(){S.kasus=S.kasus||[];const r=role(),u=S.currentUser,lihat=["kesiswaan","kepsek"].includes(r),L=S.kasus.filter(k=>lihat||k.by===u.code);
  return (lihat?"":card('<h3>Lapor ke Kesiswaan</h3><div class="row">'+sel("kS",scoped().map(s=>s.nis+" - "+s.name+" ("+s.cls+")"))+sel("kJ",["Akhlak","Kedisiplinan","Perundungan","Lainnya"])+'</div><textarea id="kI" rows="3" placeholder="Uraian kejadian"></textarea>'+btn("V97.lapor()","Kirim")))+
- card('<h3>Daftar laporan</h3>'+(L.map(k=>'<p><b>'+esc(k.siswa)+'</b> • '+esc(k.jenis)+'<br>'+esc(k.isi)+'<br><span class="mu">'+esc(k.waktu+" • "+k.nama+" • "+k.status+(k.tindak?": "+k.tindak:""))+'</span></p>'+(r==="kesiswaan"?btn("V97.tindak("+k.id+")","Tindak lanjuti","bs"):"")).join("")||'<p class="mu">Belum ada.</p>'))},
-umum(){S.umum=S.umum||[];const r=role(),ortu=["ortu","siswa"].includes(r);
- const list=k=>S.umum.filter(x=>x.k===k).map(x=>'<p style="white-space:pre-wrap">'+esc(x.isi)+'<br><span class="mu">'+esc(x.nama+" • "+x.waktu)+'</span></p>'+(x.by===S.currentUser.code||r==="admin"?btn("V97.hapusU("+x.id+")","Hapus","bs"):"")).join("")||'<p class="mu">Belum ada.</p>';
+ card('<h3>Daftar laporan</h3>'+(L.map(k=>'<p><b>'+esc(k.siswa)+'</b> • '+esc(k.jenis)+'<br>'+esc(k.isi)+'<br><span class="mu">'+esc(k.waktu+" • "+k.nama+" • "+k.status+(k.tindak?": "+k.tindak:""))+'</span></p>'+(r==="kesiswaan"?btn("V97.tindak('"+k.id+"')","Tindak lanjuti","bs"):"")).join("")||'<p class="mu">Belum ada.</p>'))},
+umum(){S.pengumuman=S.pengumuman||[];const r=role(),ortu=["ortu","siswa"].includes(r);
+ const list=k=>S.pengumuman.filter(x=>(x.k||"ortu")===k).map(x=>'<p style="white-space:pre-wrap">'+esc(x.teks)+'<br><span class="mu">'+esc(x.oleh+" • "+x.tgl)+'</span></p>'+(x.by===S.currentUser.code||r==="admin"?btn("V97.hapusU('"+esc(x.id)+"')","Hapus","bs"):"")).join("")||'<p class="mu">Belum ada.</p>';
  const form=k=>'<textarea id="u'+k+'" rows="3" placeholder="Tulis pengumuman"></textarea><div class="row">'+btn("V97.kirim('"+k+"',0)","Kirim di aplikasi")+btn("V97.kirim('"+k+"',1)",k==="ortu"?"Aplikasi + WA ortu":"Aplikasi + WhatsApp","bs")+'</div>';
  return (ortu?"":card('<h3>Untuk guru & petugas</h3>'+(["admin","kepsek"].includes(r)?form("staf"):"")+list("staf")))+
  card('<h3>Untuk orang tua</h3>'+(["admin","kepsek","guru","wali","petugas"].includes(r)?form("ortu"):"")+list("ortu"))},
-jadwal(){S.jadwal=S.jadwal||[];const s=S.students.find(x=>x.nis===S.currentUser.nis),R=S.jadwal.filter(x=>role()==="admin"||(s&&x[0].toLowerCase()===String(s.cls).toLowerCase()));
+jadwal(){S.jadwal=S.jadwal||[];const s=S.students.find(x=>x.nis===S.currentUser.nis),R=((S.jadwal.find(x=>x.id==="semua")||{}).rows||[]).filter(x=>role()==="admin"||(s&&x[0].toLowerCase()===String(s.cls).toLowerCase()));
  return (role()==="admin"?card('<h3>Isi jadwal</h3><p class="mu">Unduh template, isi di Excel, simpan sebagai CSV, lalu unggah. Jadwal lama diganti.</p>'+btn("V97.templat()","Unduh template")+' <input type="file" accept=".csv" onchange="V97.unggah(this)">'):"")+
  card('<h3>Jadwal pelajaran</h3>'+(R.length?tbl([["Kelas","Hari","Jam","Mata pelajaran","Guru"]].concat(R)):'<p class="mu">Jadwal belum diisi.</p>'))}
 };
@@ -2446,16 +2446,16 @@ jadwal(){S.jadwal=S.jadwal||[];const s=S.students.find(x=>x.nis===S.currentUser.
 window.V97={
  tgl(v){tgl=v;main()},bln(v){bln=v;main()},
  csv(m){file((m?"rekapan-"+bln:"laporan-"+tgl)+".csv",csvT(m?bulanan():harian()))},
- lapor(){const i=$v("kI").trim();if(!i||!$v("kS")){toast("Pilih siswa dan isi uraian.");return}S.kasus.unshift({id:Date.now(),by:S.currentUser.code,nama:S.currentUser.name,siswa:$v("kS"),jenis:$v("kJ"),isi:i,waktu:stamp(),status:"Terkirim"});save();main()},
+ lapor(){const i=$v("kI").trim();if(!i||!$v("kS")){toast("Pilih siswa dan isi uraian.");return}S.kasus.unshift({id:"K-"+Date.now(),by:S.currentUser.code,nama:S.currentUser.name,siswa:$v("kS"),jenis:$v("kJ"),isi:i,waktu:stamp(),status:"Terkirim"});save();main()},
  tindak(id){const t=prompt("Tindak lanjut:");if(!t)return;Object.assign(S.kasus.find(k=>k.id===id),{status:"Ditindaklanjuti",tindak:t});save();main()},
  kirim(k,wa){const i=$v("u"+k).trim();if(!i){toast("Tulis pengumuman dulu.");return}
-  S.umum.unshift({id:Date.now(),k,isi:i,by:S.currentUser.code,nama:S.currentUser.name,waktu:stamp()});
+  S.pengumuman.unshift({id:"PG-"+Date.now(),k,teks:i,by:S.currentUser.code,oleh:S.currentUser.name,tgl:stamp()});
   if(wa&&k==="ortu"){scoped().filter(s=>s.wa).forEach(s=>{const w={time:now(),name:s.name,phone:s.wa,msg:"["+S.sp.schoolName+"]\n"+i,sent:false};S.wa.unshift(w);if(autoGWon())sendOneGW(w)});if(!gwOK())toast("Pesan masuk antrean WA. Gateway belum diatur: kirim dari antrean di menu WA.")}
   else if(wa)window.open("https://wa.me/?text="+encodeURIComponent(i));
   save();main()},
- hapusU(id){S.umum=S.umum.filter(x=>x.id!==id);save();main()},
+ hapusU(id){S.pengumuman=S.pengumuman.filter(x=>x.id!==id);save();main()},
  templat(){file("template-jadwal.csv",csvT([["Kelas","Hari","Jam","Mata pelajaran","Guru"],["VII A","Senin","07:30-08:50","Matematika","Nama guru"]]))},
- unggah(e){const f=e.files[0];if(!f)return;f.text().then(t=>{const L=t.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim()),d=L[0].includes(";")?";":",";const R=L.slice(1).map(l=>l.split(d).map(c=>c.trim().replace(/^"|"$/g,""))).filter(c=>c.length>=4).map(c=>[c[0],c[1],c[2],c[3],c[4]||""]);if(!R.length){toast("Isi file tidak sesuai template.");return}S.jadwal=R;save();main();toast(R.length+" baris jadwal tersimpan.")})},
+ unggah(e){const f=e.files[0];if(!f)return;f.text().then(t=>{const L=t.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim()),d=L[0].includes(";")?";":",";const R=L.slice(1).map(l=>l.split(d).map(c=>c.trim().replace(/^"|"$/g,""))).filter(c=>c.length>=4).map(c=>[c[0],c[1],c[2],c[3],c[4]||""]);if(!R.length){toast("Isi file tidak sesuai template.");return}S.jadwal=[{id:"semua",rows:R}];save();main();toast(R.length+" baris jadwal tersimpan.")})},
  hapus(n){if(!confirm(n?"Hapus catatan kehadiran siswa ini hari ini?":"Hapus SELURUH absensi hari ini? Pesan WA yang sudah terkirim tidak bisa ditarik."))return;
   const d=hr(),T=act().filter(s=>(!n||s.nis===n)&&s.status);S.batal=S.batal||[];
   T.forEach(s=>{S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:s.name,o:s.status,n:"Dihapus",reason:"Salah input"});Object.assign(s,{status:"",time:"-",note:"Belum hadir",src:"",out:""});if(S.hist&&S.hist[d])delete S.hist[d][s.nis];S.batal.push([d,s.nis,""])});
@@ -2463,13 +2463,54 @@ window.V97={
  selesai(){const T=act().filter(s=>!s.status);if(!T.length){toast("Semua siswa sudah tercatat.");return}if(!confirm("Selesai absen? "+T.length+" siswa akan dicatat tidak hadir (Alpa) dan orang tuanya dikabari."))return;
   T.forEach(s=>{Object.assign(s,{status:"Alpa",time:now(),note:"Tidak hadir"});pushWA(s,"Pembaruan harian")});S.selesai=hr();snap();save();main();toast(T.length+" siswa dicatat tidak hadir.")},
  akun(r){const ada=new Set(S.users.filter(u=>u.role===r).map(u=>u.nis));let n=0;act().filter(s=>!ada.has(s.nis)).forEach(s=>{const code=PF[r]+"-"+s.nis;if(S.users.some(u=>u.code===code))return;S.users.push({code,pass:rndQ(),name:r==="ortu"?"Orang tua "+s.name:s.name,role:r,nis:s.nis,childName:r==="ortu"?s.name:undefined,active:true});n++});save();main();toast(n+" akun dibuat.")},
- unduh(){const u=S.currentUser;file("akun-"+u.code+".txt",S.sp.appName+"\r\nNama: "+u.name+"\r\nKode masuk: "+u.code+"\r\nKata sandi: "+u.pass+"\r\nSimpan, jangan dibagikan.")},
- noWA(){const w=normWA($v("myWA")),s=S.students.find(x=>x.nis===S.currentUser.nis);if(!s||w.length<10||w.length>15){toast("Nomor WA tidak valid.");return}s.wa=w;save();main();toast("Nomor WA diperbarui di HP ini.")},
+ unduh(){const u=S.currentUser,pw=/^h1\$/.test(u.pass)?sandi:u.pass;if(!pw){toast("Keluar lalu masuk lagi, kemudian unduh.");return}file("akun-"+u.code+".txt",S.sp.appName+"\r\nNama: "+u.name+"\r\nKode masuk: "+u.code+"\r\nKata sandi: "+pw+"\r\nSimpan, jangan dibagikan.")},
+ noWA(){const w=normWA($v("myWA")),s=S.students.find(x=>x.nis===S.currentUser.nis);if(!s||w.length<10||w.length>15){toast("Nomor WA tidak valid.");return}s.wa=w;S.nowa=(S.nowa||[]).filter(x=>x.id!==s.nis).concat({id:s.nis,wa:w});save();main();toast("Nomor WA diperbarui.")},
  cari(q){const e=document.getElementById("wS");if(!e)return;q=q.toLowerCase();let first;[...e.options].forEach(o=>{o.hidden=!o.text.toLowerCase().includes(q);if(!o.hidden&&!first)first=o});if(first){e.value=first.value;waFill()}}
 };
 
+const pakaiWA=()=>(S.nowa||[]).forEach(x=>{const s=S.students.find(y=>y.nis===x.id);if(s)s.wa=x.wa});
+const _push=pushWA;pushWA=function(){pakaiWA();return _push.apply(this,arguments)};
+const _stu=stuSave;stuSave=function(e){S.nowa=(S.nowa||[]).filter(x=>x.id!==$v("eO"));return _stu(e)};
+let sandi="";const _lg=login;login=function(c,p){sandi=p;return _lg(c,p)};
+function pdfAkun(judul,list){
+ const bersih=t=>String(t).replace(/[^\x20-\x7e\xa0-\xff]/g,"?").replace(/[\\()]/g,"\\$&");
+ const T=(x,y,n,t,f)=>"BT /F"+(f||1)+" "+n+" Tf "+x+" "+y+" Td ("+bersih(t)+") Tj ET\n";
+ const hal=[];let isi="",i=0,kls=null;
+ list.forEach(a=>{if(i===7||(kls!==null&&a.kls!==kls)){hal.push(isi);isi="";i=0}kls=a.kls;
+  const y=800-i*112;
+  isi+="[3 3] 0 d 36 "+(y-82)+" 523 106 re S\n"+T(48,y+6,9,judul+" - RAHASIA")+T(48,y-12,13,a.nama.slice(0,60),2)+T(48,y-28,10,"Siswa: "+a.anak.slice(0,55)+" | Kelas "+a.kls)+T(48,y-50,13,"Kode masuk: "+a.code,2)+T(48,y-70,13,"Kata sandi: "+a.pw,2);i++});
+ if(isi)hal.push(isi);
+ const o=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Count "+hal.length+"/Kids["+hal.map((h,n)=>(5+n*2)+" 0 R").join(" ")+"]>>",
+  "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>"];
+ hal.forEach((h,n)=>o.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents "+(6+n*2)+" 0 R>>","<</Length "+h.length+">>stream\n"+h+"endstream"));
+ let s="%PDF-1.4\n";const pos=o.map((b,n)=>{const p=s.length;s+=(n+1)+" 0 obj\n"+b+"\nendobj\n";return p});
+ const x=s.length;s+="xref\n0 "+(o.length+1)+"\n0000000000 65535 f \n"+pos.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(o.length+1)+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
+ return Uint8Array.from(s,c=>c.charCodeAt(0));
+}
+V97.pdf=function(r){
+ V97.akun(r);
+ const U=S.users.filter(u=>u.role===r&&act().some(s=>s.nis===u.nis)),acak=U.filter(u=>/^h1\$/.test(u.pass));
+ if(acak.length&&confirm(acak.length+" akun sandinya sudah teracak dan tidak bisa dibaca. Buat sandi BARU untuk akun tersebut? Sandi lama mereka tidak berlaku lagi."))acak.forEach(u=>u.pass=rndQ());
+ const L=U.filter(u=>!/^h1\$/.test(u.pass)).map(u=>{const s=S.students.find(x=>x.nis===u.nis);return{nama:u.name,anak:s.name,kls:String(s.cls),code:u.code,pw:u.pass}}).sort((a,b)=>a.kls.localeCompare(b.kls)||a.anak.localeCompare(b.anak));
+ if(!L.length){toast("Tidak ada sandi yang bisa dicetak.");return}
+ save();main();
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pdfAkun(S.sp.schoolName,L)],{type:"application/pdf"}));a.download="akun-"+(r==="ortu"?"orang-tua":"siswa")+"-RAHASIA.pdf";a.click();
+ toast("PDF berisi "+L.length+" akun diunduh.");
+};
+let akT="",akQ="";
+const saring=()=>{const n={};document.querySelectorAll("tr[data-r]").forEach(e=>{e.hidden=!!(akT&&e.dataset.r!==akT)||!e.textContent.toLowerCase().includes(akQ);if(!e.hidden)n[e.dataset.r]=1});document.querySelectorAll("tr[data-g]").forEach(e=>e.hidden=!n[e.dataset.g]);document.querySelectorAll("[data-t]").forEach(e=>e.className=(e.dataset.t===akT?"bp":"bs")+" sm")};
+function pisahAkun(m){
+ const t=[...m.querySelectorAll("table")].find(x=>x.textContent.includes("Kode masuk"));if(!t||t.querySelector("tr[data-g]"))return;
+ const G={};[...t.querySelectorAll("tbody tr")].forEach(tr=>{const u=S.users.find(x=>x.code===tr.cells[0].textContent.trim()),k=u?u.role:"lain";tr.dataset.r=k;(G[k]=G[k]||[]).push(tr)});
+ const K=Object.keys(RL).concat("lain").filter(k=>G[k]),body=t.tBodies[0];if(!G[akT])akT="";
+ K.forEach(k=>{const h=body.insertRow();h.dataset.g=k;h.innerHTML='<th colspan="6" style="text-align:left;padding-top:16px">'+esc(RL[k]||"Lainnya")+" ("+G[k].length+")</th>";G[k].sort((x,y)=>x.cells[1].textContent.localeCompare(y.cells[1].textContent)).forEach(tr=>body.appendChild(tr))});
+ (t.closest(".tw")||t).insertAdjacentHTML("beforebegin",'<input placeholder="Cari nama atau kode masuk" value="'+esc(akQ)+'" oninput="V97.akq(this.value)"><div class="row" style="margin:10px 0">'+[""].concat(K).map(k=>'<button type="button" data-t="'+k+'" onclick="V97.akt(this.dataset.t)">'+(k?esc(RL[k]||"Lainnya")+" ("+G[k].length+")":"Semua")+'</button>').join("")+'</div>');
+ saring();
+}
+V97.akt=k=>{akT=k;saring()};V97.akq=q=>{akQ=q.trim().toLowerCase();saring()};
 const _m=main;
 main=function(){
+ pakaiWA();
  const m=document.getElementById("main"),r=role();
  if(V[tab]&&tabs(r).some(x=>x.id===tab)){document.body.setAttribute("data-page",tab);m.innerHTML=V[tab]();return}
  _m();
@@ -2477,7 +2518,8 @@ main=function(){
  const top=h=>m.insertAdjacentHTML("afterbegin",'<div class="v97">'+h+'</div>');
  m.querySelectorAll(".v97").forEach(e=>e.remove());
  if(r==="petugas"&&tab==="scan"){const L=act().filter(s=>s.status);m.insertAdjacentHTML("beforeend",'<div class="v97">'+card('<h3>Akhiri / perbaiki absen</h3><div class="row">'+btn("V97.selesai()","Selesai Absen")+btn("V97.hapus()","Hapus laporan hari ini","bs")+'</div>'+L.map(s=>'<div class="row" style="justify-content:space-between"><span>'+esc(s.name+" • "+s.status)+'</span>'+btn("V97.hapus('"+esc(s.nis)+"')","Hapus","bs")+'</div>').join(""))+'</div>')}
- if(r==="admin"&&tab==="akun")top(card('<h3>Buat akun otomatis</h3><div class="row">'+btn("V97.akun('ortu')","Buat semua akun orang tua")+btn("V97.akun('siswa')","Buat semua akun siswa","bs")+'</div>'));
+ if(r==="admin"&&tab==="akun")pisahAkun(m);
+ if(r==="admin"&&tab==="akun")top(card('<h3>Buat akun otomatis</h3><div class="row">'+btn("V97.pdf('ortu')","Buat akun orang tua + unduh PDF")+btn("V97.pdf('siswa')","Buat akun siswa + unduh PDF","bs")+'</div>'));
  if(r==="wali"&&tab==="walidash"){snap();const L=scoped().filter(s=>alpa(s.nis)>=3);if(L.length)top('<div class="card" style="margin-bottom:14px;border:2px solid #dc2626"><h3 style="color:#dc2626">🔴 Tanda merah: segera hubungi</h3>'+L.map(s=>'<div class="row">'+esc(s.name)+' • tidak hadir '+alpa(s.nis)+'x (30 hari) '+btn("wlHubungi('"+esc(s.nis)+"')","Hubungi")+'</div>').join("")+'</div>')}
  if(tab==="kirimwa"){const e=document.getElementById("wS");if(e&&!document.getElementById("wCari"))e.insertAdjacentHTML("beforebegin",'<input id="wCari" placeholder="Cari nama siswa" oninput="V97.cari(this.value)">')}
  if((r==="siswa"||r==="ortu")&&tab!=="pengaturan"){const s=S.students.find(x=>x.nis===S.currentUser.nis);top(card(btn("V97.unduh()","Unduh akun saya")+(r==="ortu"&&s?'<label>No. WA saya<input id="myWA" inputmode="tel" value="'+esc(s.wa)+'"></label>'+btn("V97.noWA()","Simpan nomor","bs"):"")))}
