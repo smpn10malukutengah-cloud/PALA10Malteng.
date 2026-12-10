@@ -602,7 +602,7 @@ function nilaiView(){const u=S.currentUser,mine=guruLv(u);
 function nilaiRiwayat(u){const me=S.nilai.filter(x=>x.guru===u.code).sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||"")||b.id.localeCompare(a.id));
  let h='<div class="card" style="margin-bottom:16px"><h3>Riwayat nilai saya ('+me.length+')</h3>'+(me.length?'<div class="tw"><table><thead><tr><th>Tanggal</th><th>Kelas</th><th>Jenis</th><th>Terisi</th><th>Rata-rata</th><th>Aksi</th></tr></thead><tbody>'+me.map(x=>'<tr><td>'+esc(x.tgl)+'</td><td>'+esc(x.cls)+'</td><td>'+esc(x.jn)+(x.jud?'<div class="mu">'+esc(x.jud)+'</div>':'')+'</td><td>'+Object.keys(x.sc).length+'</td><td>'+fmtN(avgN(Object.values(x.sc)))+'</td><td><div class="row"><button class="bs sm" onclick="nvEdit(\''+x.id+'\')">Ubah</button><button class="bs sm" style="color:var(--er)" onclick="nvDel(\''+x.id+'\')">Hapus</button></div></td></tr>').join("")+'</tbody></table></div>':'<p class="mu" style="margin-top:6px">Belum ada nilai tersimpan.</p>')+'</div>';
  if(nv.lv&&nv.cls){const es=me.filter(x=>x.cls===nv.cls),js=[...new Set(es.map(x=>x.jn))];
-  if(es.length)h+='<div class="card"><h3>Rekap per siswa • '+esc(nv.cls)+'</h3><p class="mu">Rata-rata tiap jenis nilai.</p><div class="tw"><table><thead><tr><th>Nama</th>'+js.map(j=>'<th>'+esc(j)+'</th>').join("")+'</tr></thead><tbody>'+nStu(nv.cls).map(s=>'<tr><td>'+esc(s.name)+'</td>'+js.map(j=>'<td>'+fmtN(avgN(es.filter(x=>x.jn===j).map(x=>x.sc[s.nis])))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>'}
+  if(0)h+='<div class="card"><h3>Rekap per siswa • '+esc(nv.cls)+'</h3><p class="mu">Rata-rata tiap jenis nilai.</p><div class="tw"><table><thead><tr><th>Nama</th>'+js.map(j=>'<th>'+esc(j)+'</th>').join("")+'</tr></thead><tbody>'+nStu(nv.cls).map(s=>'<tr><td>'+esc(s.name)+'</td>'+js.map(j=>'<td>'+fmtN(avgN(es.filter(x=>x.jn===j).map(x=>x.sc[s.nis])))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></div>'}
  return h}
 function nvLv(l){nv.lv=l;nv.cls="";nv.sc={};nv.edit="";main()}
 function nvCls(c){nv.cls=c;nv.sc={};nv.edit="";main()}
@@ -612,11 +612,11 @@ function nvSave(){const u=S.currentUser;if(u.role!=="guru"||!guruLv(u).includes(
  const sc={};let bad=0;nStu(nv.cls).forEach(s=>{const v=nv.sc[s.nis];if(v==null||String(v).trim()==="")return;const x=parseFloat(String(v).replace(",","."));if(isNaN(x)||x<0||x>100)bad++;else sc[s.nis]=x});
  if(bad){toast("Ada nilai yang tidak valid. Isi angka 0 sampai 100.");return}
  if(!Object.keys(sc).length){toast("Isi minimal satu nilai.");return}
- const e=nv.edit&&S.nilai.find(x=>x.id===nv.edit&&x.guru===u.code),d={guru:u.code,gname:u.name,mapel:u.subject||"",lv:nv.lv,cls:nv.cls,jn,tgl:nv.tgl||todayS(),jud:nv.jud.trim(),sc};
+ const e=nv.edit&&S.nilai.find(x=>x.id===nv.edit&&x.guru===u.code),d={guru:u.code,gname:u.name,mapel:u.subject||"",lv:nv.lv,cls:nv.cls,jn,tgl:nv.tgl||todayS(),jud:nv.jud.trim(),rl:(nv.rl||"").trim(),atp:(nv.atp||"").trim(),sc};
  if(e)Object.assign(e,d);else S.nilai.unshift({id:"NL-"+Date.now(),...d});
  nv.sc={};nv.edit="";nv.jud="";save();main();toast("Nilai "+jn+" kelas "+d.cls+" tersimpan.")}
 function nvEdit(id){const u=S.currentUser,e=S.nilai.find(x=>x.id===id&&x.guru===u.code);if(!e)return;if(!guruLv(u).includes(e.lv)){toast("Anda tidak lagi mengajar di kelas "+e.lv+".");return}
- nv.lv=e.lv;nv.cls=e.cls;nv.jn=JN.includes(e.jn)?e.jn:"Lainnya";nv.lain=JN.includes(e.jn)?"":e.jn;nv.tgl=e.tgl;nv.jud=e.jud||"";nv.sc=Object.fromEntries(Object.entries(e.sc).map(([k,v])=>[k,String(v)]));nv.edit=id;main();window.scrollTo({top:0,behavior:"smooth"})}
+ nv.lv=e.lv;nv.cls=e.cls;nv.jn=JN.includes(e.jn)?e.jn:"Lainnya";nv.lain=JN.includes(e.jn)?"":e.jn;nv.tgl=e.tgl;nv.jud=e.jud||"";nv.rl=e.rl||"";nv.atp=e.atp||"";nv.sc=Object.fromEntries(Object.entries(e.sc).map(([k,v])=>[k,String(v)]));nv.edit=id;main();window.scrollTo({top:0,behavior:"smooth"})}
 function nvDel(id){const e=S.nilai.find(x=>x.id===id&&x.guru===S.currentUser.code);if(!e||!confirm("Hapus nilai "+e.jn+" kelas "+e.cls+" ("+e.tgl+")?"))return;S.nilai=S.nilai.filter(x=>x!==e);S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:"Nilai "+e.jn+" • "+e.cls+" ["+e.mapel+"]",o:"Tersimpan",n:"Dihapus",reason:"Dihapus oleh guru"});if(nv.edit===id)nv.edit="";save();main();toast("Nilai dihapus.")}
 /* --- halaman masuk --- */
 const LGD={desc:"Masuk dengan kode akses dari Administrator. Orang tua menerima kabar kehadiran lewat WhatsApp tanpa memasang aplikasi.",lblId:"Kode akses",phId:"Contoh: GRU-01",lblPw:"Kata sandi",phPw:"Masukkan kata sandi",btn:"Masuk"};
@@ -2410,7 +2410,7 @@ RL.kesiswaan="Kesiswaan";PF.kesiswaan="KSW";
 const _tabs=tabs;
 tabs=function(r){
  let t=r==="kesiswaan"?[{id:"kasus",label:"Laporan siswa"},{id:"pengaturan",label:"Pengaturan"}]:_tabs(r);
- if(r==="guru")t=t.filter(x=>x.id!=="hadir"&&x.id!=="belum");
+ if(r==="guru")t=t.filter(x=>!["hadir","belum","hitung"].includes(x.id));
  const add=(id,label)=>{if(!t.some(x=>x.id===id))t.splice(t.length-1,0,{id,label})};
  if(["kepsek","wali"].includes(r))add("lapharian","Laporan harian & bulanan");
  if(["guru","wali","kepsek"].includes(r))add("kasus",r==="kepsek"?"Kesiswaan":"Lapor kesiswaan");
@@ -2514,6 +2514,22 @@ V97.pdf=function(r){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pdfAkun(S.sp.schoolName,L)],{type:"application/pdf"}));a.download="akun-"+(r==="ortu"?"orang-tua":"siswa")+"-RAHASIA.pdf";a.click();
  toast("PDF berisi "+L.length+" akun diunduh.");
 };
+function nilaiATP(m){
+ const u=S.currentUser,me=S.nilai.filter(x=>x.guru===u.code),sl=m.querySelector('select[aria-label="Kelas"]');
+ m.querySelectorAll("table").forEach(t=>{const i=[...t.querySelectorAll("th")].findIndex(h=>h.textContent==="Rata-rata");if(i>=0)[...t.rows].forEach(r=>r.cells[i]&&r.deleteCell(i))});
+ if(sl&&!document.getElementById("nRL")){const f=(id,k,l)=>'<label>'+l+'<input id="'+id+'" list="d'+id+'" value="'+esc(nv[k]||"")+'" oninput="nv.'+k+'=this.value"></label><datalist id="d'+id+'">'+[...new Set(me.map(x=>x[k]).filter(Boolean))].map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>';
+  sl.closest(".row").insertAdjacentHTML("afterend",f("nRL","rl","Ruang Lingkup")+f("nATP","atp","ATP (tujuan pembelajaran)"))}
+ m.insertAdjacentHTML("beforeend",'<div class="v97">'+card('<h3>Laporan akhir semester</h3><p class="mu">Nilai dikelompokkan per Ruang Lingkup dan ATP, tanpa rata-rata.</p><div class="row">'+btn("V97.lapNilai(0)","Unduh semester ini (Word)")+btn("V97.lapNilai(1)","Semester lalu","bs")+'</div>')+'</div>');
+}
+V97.lapNilai=lalu=>{
+ let [y,b]=hr().split("-").map(Number),g=b>=7?1:0;if(lalu){if(g)g=0;else{g=1;y--}}
+ const a=y+(g?"-07-01":"-01-01"),z=y+(g?"-12-31":"-06-30"),u=S.currentUser,R=[];
+ S.nilai.filter(x=>x.guru===u.code&&x.tgl>=a&&x.tgl<=z).forEach(x=>Object.entries(x.sc).forEach(([n,v])=>{const s=S.students.find(q=>q.nis===n);R.push([x.cls,x.rl||"(belum diisi)",x.atp||"(belum diisi)",s?s.name:n,x.jn+(x.jud?": "+x.jud:""),x.tgl,String(v)])}));
+ if(!R.length){toast("Belum ada nilai pada semester itu.");return}
+ R.sort((p,q)=>p.slice(0,4).join("|").localeCompare(q.slice(0,4).join("|"))||p[5].localeCompare(q[5]));
+ const d=TplX._t.buatDocx("Laporan nilai per Ruang Lingkup dan ATP",[S.sp.schoolName,"Guru: "+u.name+" - "+(u.subject||""),"Periode: "+a+" s.d. "+z],[["Kelas","Ruang Lingkup","ATP","Nama siswa","Penilaian","Tanggal","Nilai"]].concat(R));
+ const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([d]));l.download="laporan-nilai-ATP-"+a.slice(0,7)+".docx";l.click();
+};
 let akT="",akQ="";
 const saring=()=>{const n={};document.querySelectorAll("tr[data-r]").forEach(e=>{e.hidden=!!(akT&&e.dataset.r!==akT)||!e.textContent.toLowerCase().includes(akQ);if(!e.hidden)n[e.dataset.r]=1});document.querySelectorAll("tr[data-g]").forEach(e=>e.hidden=!n[e.dataset.g]);document.querySelectorAll("[data-t]").forEach(e=>e.className=(e.dataset.t===akT?"bp":"bs")+" sm")};
 function pisahAkun(m){
@@ -2536,6 +2552,7 @@ main=function(){
  m.querySelectorAll(".v97").forEach(e=>e.remove());
  if(r==="petugas"&&tab==="scan"){const L=act().filter(s=>s.status);m.insertAdjacentHTML("beforeend",'<div class="v97">'+card('<h3>Akhiri / perbaiki absen</h3><div class="row">'+btn("V97.selesai()","Selesai Absen")+btn("V97.hapus()","Hapus laporan hari ini","bs")+'</div>'+L.map(s=>'<div class="row" style="justify-content:space-between"><span>'+esc(s.name+" • "+s.status)+'</span>'+btn("V97.hapus('"+esc(s.nis)+"')","Hapus","bs")+'</div>').join(""))+'</div>')}
  if(["guru","wali","petugas","kepsek"].includes(r)&&tab==="pengaturan")top(card('<h3>Nomor WA saya</h3><input id="waG" inputmode="tel" placeholder="08..." value="'+esc(waSaya(S.currentUser.code))+'">'+btn("V97.waGuru()","Simpan nomor")));
+ if(r==="guru"&&tab==="nilai")nilaiATP(m);
  if(r==="admin"&&tab==="akun")pisahAkun(m);
  if(r==="admin"&&tab==="akun")top(card('<h3>Buat akun otomatis</h3><div class="row">'+btn("V97.pdf('ortu')","Buat akun orang tua + unduh PDF")+btn("V97.pdf('siswa')","Buat akun siswa + unduh PDF","bs")+'</div>'));
  if(r==="wali"&&tab==="walidash"){snap();const L=scoped().filter(s=>alpa(s.nis)>=3);if(L.length)top('<div class="card" style="margin-bottom:14px;border:2px solid #dc2626"><h3 style="color:#dc2626">🔴 Tanda merah: segera hubungi</h3>'+L.map(s=>'<div class="row">'+esc(s.name)+' • tidak hadir '+alpa(s.nis)+'x (30 hari) '+btn("wlHubungi('"+esc(s.nis)+"')","Hubungi")+'</div>').join("")+'</div>')}
