@@ -1,5 +1,5 @@
 /* Service worker Absensi QR. Naikkan nomor versi saat berkas aplikasi diperbarui. */
-const V = "absensi-qr-v9.5";
+const V = "absensi-qr-v9.5.2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "panduan-instal.html",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "logo-sekolah.png"];
 const CDN = [
@@ -12,6 +12,7 @@ self.addEventListener("install", e => {
     const c = await caches.open(V);
     await c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })));
     await Promise.all(CDN.map(u => fetch(u, { mode: "cors" }).then(r => r.ok && c.put(u, r)).catch(() => {})));
+    self.skipWaiting();
   })());
 });
 
@@ -32,24 +33,19 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Halaman: ambil dari cache, perbarui di belakang layar
-  if (req.mode === "navigate") {
+  // Halaman dan berkas sendiri: ambil dari internet dulu (selalu versi terbaru),
+  // cache hanya dipakai saat tidak ada sinyal
+  if (req.mode === "navigate" || url.origin === location.origin) {
     e.respondWith((async () => {
       const c = await caches.open(V);
-      const hit = await c.match(req, { ignoreSearch: true }) || await c.match("index.html");
-      const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
-      return hit || (await net) || new Response("Offline", { status: 503 });
-    })());
-    return;
-  }
-
-  // Berkas sendiri: cache dulu, perbarui di belakang layar
-  if (url.origin === location.origin) {
-    e.respondWith((async () => {
-      const c = await caches.open(V);
-      const hit = await c.match(req, { ignoreSearch: true });
-      const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
-      return hit || (await net) || new Response("", { status: 504 });
+      try {
+        const r = await fetch(req, { cache: "no-cache" });
+        if (r.ok) c.put(req, r.clone());
+        return r;
+      } catch (err) {
+        const hit = await c.match(req, { ignoreSearch: true }) || (req.mode === "navigate" && await c.match("index.html"));
+        return hit || new Response(req.mode === "navigate" ? "Offline" : "", { status: req.mode === "navigate" ? 503 : 504 });
+      }
     })());
     return;
   }

@@ -1195,7 +1195,7 @@ X.install=async function(){
 /* ---------- Service worker & pembaruan ---------- */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
  let wanted=false;
- navigator.serviceWorker.register("sw.js").then(reg=>{
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
   const offer=w=>{$("updBar").classList.add("show");$("updBtn").onclick=()=>{wanted=true;w.postMessage({type:"SKIP_WAITING"})}};
   if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
   reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer(w)})});
