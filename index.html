@@ -2412,7 +2412,7 @@ tabs=function(r){
  let t=r==="kesiswaan"?[{id:"kasus",label:"Laporan siswa"},{id:"pengaturan",label:"Pengaturan"}]:_tabs(r);
  if(r==="guru")t=t.filter(x=>x.id!=="hadir"&&x.id!=="belum");
  const add=(id,label)=>{if(!t.some(x=>x.id===id))t.splice(t.length-1,0,{id,label})};
- if(["admin","kepsek","wali"].includes(r))add("lapharian","Laporan harian & bulanan");
+ if(["kepsek","wali"].includes(r))add("lapharian","Laporan harian & bulanan");
  if(["guru","wali","kepsek"].includes(r))add("kasus",r==="kepsek"?"Kesiswaan":"Lapor kesiswaan");
  t=t.filter(x=>x.id!=="info");add("umum","Pengumuman");
  if(["admin","siswa","ortu"].includes(r))add("jadwal","Jadwal pelajaran");
@@ -2439,7 +2439,7 @@ umum(){S.pengumuman=S.pengumuman||[];const r=role(),ortu=["ortu","siswa"].includ
  return (ortu?"":card('<h3>Untuk guru & petugas</h3>'+(["admin","kepsek"].includes(r)?form("staf"):"")+list("staf")))+
  card('<h3>Untuk orang tua</h3>'+(["admin","kepsek","guru","wali","petugas"].includes(r)?form("ortu"):"")+list("ortu"))},
 jadwal(){S.jadwal=S.jadwal||[];const s=S.students.find(x=>x.nis===S.currentUser.nis),R=((S.jadwal.find(x=>x.id==="semua")||{}).rows||[]).filter(x=>role()==="admin"||(s&&x[0].toLowerCase()===String(s.cls).toLowerCase()));
- return (role()==="admin"?card('<h3>Isi jadwal</h3><p class="mu">Unduh template, isi di Excel, simpan sebagai CSV, lalu unggah. Jadwal lama diganti.</p>'+btn("V97.templat()","Unduh template")+' <input type="file" accept=".csv" onchange="V97.unggah(this)">'):"")+
+ return (role()==="admin"?card('<h3>Isi jadwal</h3><p class="mu">Unduh template, isi di Word (.docx) atau Excel (simpan CSV), lalu unggah. Jadwal lama diganti.</p>'+btn("V97.word()","Template Word")+" "+btn("V97.templat()","Template CSV","bs")+' <input type="file" accept=".docx,.csv" onchange="V97.unggah(this)">'):"")+
  card('<h3>Jadwal pelajaran</h3>'+(R.length?tbl([["Kelas","Hari","Jam","Mata pelajaran","Guru"]].concat(R)):'<p class="mu">Jadwal belum diisi.</p>'))}
 };
 
@@ -2455,7 +2455,16 @@ window.V97={
   save();main()},
  hapusU(id){S.pengumuman=S.pengumuman.filter(x=>x.id!==id);save();main()},
  templat(){file("template-jadwal.csv",csvT([["Kelas","Hari","Jam","Mata pelajaran","Guru"],["VII A","Senin","07:30-08:50","Matematika","Nama guru"]]))},
- unggah(e){const f=e.files[0];if(!f)return;f.text().then(t=>{const L=t.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim()),d=L[0].includes(";")?";":",";const R=L.slice(1).map(l=>l.split(d).map(c=>c.trim().replace(/^"|"$/g,""))).filter(c=>c.length>=4).map(c=>[c[0],c[1],c[2],c[3],c[4]||""]);if(!R.length){toast("Isi file tidak sesuai template.");return}S.jadwal=[{id:"semua",rows:R}];save();main();toast(R.length+" baris jadwal tersimpan.")})},
+ word(){const H=["Kelas","Hari","Jam","Mata pelajaran","Guru"],K=[...new Set(act().map(x=>x.cls))].sort();
+  const x=TplX._t.buatDocx("Templat jadwal pelajaran",["1. Isi satu baris untuk tiap jam pelajaran. Tambah baris bila perlu.","2. Jangan ubah judul kolom. Hapus baris contoh.","3. Simpan sebagai .docx lalu unggah di menu Jadwal pelajaran."],[H,["CONTOH (hapus baris ini)","Senin","07:30-08:50","Matematika","Nama guru"]].concat((K.length?K:["VII A"]).map(k=>[k,"","","",""])));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x]));a.download="template-jadwal.docx";a.click()},
+ async unggah(e){const f=e.files[0];if(!f)return;try{let T;
+  if(/\.docx$/i.test(f.name))T=(await TplX._t.bacaTabel(await f.arrayBuffer())).find(t=>t.length&&/kelas/i.test(t[0][0]))||[];
+  else{const L=(await f.text()).replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim()),d=L[0].includes(";")?";":",";T=L.map(l=>l.split(d).map(c=>c.trim().replace(/^"|"$/g,"")))}
+  const R=T.slice(1).map(c=>[0,1,2,3,4].map(n=>String(c[n]||"").trim())).filter(c=>c[0]&&c[1]&&c[2]&&c[3]&&!/^contoh/i.test(c[0]));
+  if(!R.length){toast("Tidak ada baris jadwal yang terisi lengkap.");return}
+  S.jadwal=[{id:"semua",rows:R}];save();main();toast(R.length+" baris jadwal tersimpan.")
+ }catch(x){toast("Berkas tidak bisa dibaca. Pakai template dari aplikasi.")}},
  hapus(n){if(!confirm(n?"Hapus catatan kehadiran siswa ini hari ini?":"Hapus SELURUH absensi hari ini? Pesan WA yang sudah terkirim tidak bisa ditarik."))return;
   const d=hr(),T=act().filter(s=>(!n||s.nis===n)&&s.status);S.batal=S.batal||[];
   T.forEach(s=>{S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:s.name,o:s.status,n:"Dihapus",reason:"Salah input"});Object.assign(s,{status:"",time:"-",note:"Belum hadir",src:"",out:""});if(S.hist&&S.hist[d])delete S.hist[d][s.nis];S.batal.push([d,s.nis,""])});
