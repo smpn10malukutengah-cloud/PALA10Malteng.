@@ -284,7 +284,7 @@ body[data-role=wali][data-page]{--a1:#9a3412;--a2:#c2410c;--a3:#fde047}
    <button class="bp" data-l="btn" style="background:#0b4f6c">Masuk</button>
   </form>
   <p data-l="note" class="mu" style="margin-top:12px;text-align:center;display:none"></p><div id="quickWrap" style="display:none"><div id="quick"></div></div>
-  <p class="mu" style="margin-top:14px;text-align:center;font-size:11px;opacity:.7">Versi 10.3.0</p>
+  <p class="mu" style="margin-top:14px;text-align:center;font-size:11px;opacity:.7">Versi 10.4.0</p>
  </div>
 </section>
 
@@ -2427,10 +2427,12 @@ tabs=function(r){
  if(["guru","wali","kepsek"].includes(r))add("kasus",r==="kepsek"?"Kesiswaan":"Lapor kesiswaan");
  t=t.filter(x=>x.id!=="info");add("umum","Pengumuman");
  if(["guru","wali","siswa","ortu"].includes(r))add("tugas","Tugas & PR");
- if(r!=="petugas")add("poin","Poin siswa");
- if(["ortu","wali","admin"].includes(r))add("izin","Izin & sakit");
+ if(!["petugas","admin"].includes(r))add("poin","Poin siswa");
+ if(["ortu","wali"].includes(r))add("izin","Izin & sakit");
  if(!["siswa","ortu"].includes(r))add("bantuan","Tanya AI");
  if(["admin","siswa","ortu"].includes(r))add("jadwal","Jadwal pelajaran");
+ const IZIN={admin:"ringkasan siswa guru wali akun qr identitas lgn audit cetak jadwal umum bantuan pengaturan",kepsek:"dash kguru grafik rekapkls uasabs lapharian kasus poin umum bantuan pengaturan",guru:"mengajar nilai uas tugas poin kasus kirimwa lapor umum bantuan pengaturan",wali:"walidash wsiswa grafik wcatat wnilai uasabs lapharian izin tugas poin kasus kirimwa lapor umum bantuan pengaturan",petugas:"scan umum bantuan pengaturan",kesiswaan:"kasus poin umum bantuan pengaturan",siswa:"rekapsiswa grafik jadwal tugas poin umum pengaturan",ortu:"wa bulanan grafik jadwal tugas poin izin umum pengaturan"};
+ if(IZIN[r])t=t.filter(x=>IZIN[r].split(" ").includes(x.id));
  return t};
 
 /* laporan */
