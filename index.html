@@ -2415,6 +2415,7 @@ tabs=function(r){
  if(["kepsek","wali"].includes(r))add("lapharian","Laporan harian & bulanan");
  if(["guru","wali","kepsek"].includes(r))add("kasus",r==="kepsek"?"Kesiswaan":"Lapor kesiswaan");
  t=t.filter(x=>x.id!=="info");add("umum","Pengumuman");
+ if(!["siswa","ortu"].includes(r))add("bantuan","Tanya AI");
  if(["admin","siswa","ortu"].includes(r))add("jadwal","Jadwal pelajaran");
  return t};
 
@@ -2430,6 +2431,7 @@ const bulanan=()=>{const D=Object.keys(S.hist||{}).filter(d=>d.startsWith(bln));
 const alpa=n=>{const b=new Date(Date.now()-30*864e5).toLocaleDateString("sv-SE",{timeZone:TZ});return Object.keys(S.hist||{}).filter(d=>d>=b&&st(d,n)[0]==="Alpa").length};
 
 const V={
+bantuan(){return card('<h3>Tanya AI</h3><p class="mu">Tanyakan kendala aplikasi. Jangan ketik nama, NIS, nomor WA, atau kata sandi.</p>'+obrol.map(x=>'<p style="white-space:pre-wrap"><b>'+(x.role==="user"?"Anda":"AI")+':</b> '+esc(x.content)+'</p>').join("")+(tunggu?'<p class="mu">AI sedang menjawab...</p>':"")+'<textarea id="tanya" rows="3" maxlength="1000" placeholder="Contoh: data tidak muncul di HP kepala sekolah"></textarea>'+btn("V97.tanya()","Kirim"))},
 lapharian(){snap();tgl=tgl||hr();bln=bln||hr().slice(0,7);
  return card('<h3>Laporan harian</h3><input type="date" value="'+tgl+'" onchange="V97.tgl(this.value)"><p><b>Tanggal: '+esc(tgl)+'</b></p>'+tbl(harian())+btn("V97.csv(0)","Unduh harian"))+
  card('<h3>Rekapan bulanan</h3><input type="month" value="'+bln+'" onchange="V97.bln(this.value)">'+tbl(bulanan())+btn("V97.csv(1)","Unduh rekapan"))},
@@ -2447,6 +2449,13 @@ jadwal(){S.jadwal=S.jadwal||[];const s=S.students.find(x=>x.nis===S.currentUser.
 };
 
 window.V97={
+ async tanya(){const q=$v("tanya").trim();if(!q||tunggu)return;
+  let c;try{c=JSON.parse(localStorage.getItem("sinkron_cfg_v1")||"null")}catch(e){}
+  if(!c||!c.url||!c.k){toast("Isi dulu Pengaturan > Sinkron.");return}
+  obrol.push({role:"user",content:q});tunggu=true;main();let jawab;
+  try{const x=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({aksi:"tanya",kunci:c.k,peran:RL[role()],menu:tabs(role()).map(t=>t.label).join(", "),pesan:obrol.slice(-7)})}),j=await x.json();
+   jawab=j.ok?j.jawab:(j.pesan==="Perintah tidak dikenal."?"Server perlu diperbarui ke versi 4.":j.pesan)}catch(e){jawab="Tidak bisa menghubungi server. Periksa internet."}
+  obrol.push({role:"assistant",content:jawab});tunggu=false;if(tab==="bantuan")main()},
  buka(i,a){antre.buka.add(i);a.textContent="✓ Dibuka"},
  waGuru(){const w=normWA($v("waG"));if(w.length<10||w.length>15){toast("Nomor WA tidak valid.");return}const id="G-"+S.currentUser.code;S.nowa=(S.nowa||[]).filter(x=>x.id!==id).concat({id,wa:w});save();main();toast("Nomor WA tersimpan.")},
  tgl(v){tgl=v;main()},bln(v){bln=v;main()},
@@ -2530,7 +2539,7 @@ V97.lapNilai=lalu=>{
  const d=TplX._t.buatDocx("Laporan nilai per Ruang Lingkup dan ATP",[S.sp.schoolName,"Guru: "+u.name+" - "+(u.subject||""),"Periode: "+a+" s.d. "+z],[["Kelas","Ruang Lingkup","ATP","Nama siswa","Penilaian","Tanggal","Nilai"]].concat(R));
  const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([d]));l.download="laporan-nilai-ATP-"+a.slice(0,7)+".docx";l.click();
 };
-let akT="",akQ="";
+let akT="",akQ="",tunggu=false;const obrol=[];
 const saring=()=>{const n={};document.querySelectorAll("tr[data-r]").forEach(e=>{e.hidden=!!(akT&&e.dataset.r!==akT)||!e.textContent.toLowerCase().includes(akQ);if(!e.hidden)n[e.dataset.r]=1});document.querySelectorAll("tr[data-g]").forEach(e=>e.hidden=!n[e.dataset.g]);document.querySelectorAll("[data-t]").forEach(e=>e.className=(e.dataset.t===akT?"bp":"bs")+" sm")};
 function pisahAkun(m){
  const t=[...m.querySelectorAll("table")].find(x=>x.textContent.includes("Kode masuk"));if(!t||t.querySelector("tr[data-g]"))return;
