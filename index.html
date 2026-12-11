@@ -2454,7 +2454,7 @@ window.V97={
   if(!c||!c.url||!c.k){toast("Isi dulu Pengaturan > Sinkron.");return}
   obrol.push({role:"user",content:q});tunggu=true;main();let jawab;
   try{const x=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({aksi:"tanya",kunci:c.k,peran:RL[role()],menu:tabs(role()).map(t=>t.label).join(", "),pesan:obrol.slice(-7)})}),j=await x.json();
-   jawab=j.ok?j.jawab:(j.pesan==="Perintah tidak dikenal."?"Server perlu diperbarui ke versi 4.":j.pesan)}catch(e){jawab="Tidak bisa menghubungi server. Periksa internet."}
+   jawab=j.ok?j.jawab:(j.pesan==="Perintah tidak dikenal."?"Alamat server yang dipakai aplikasi (ujungnya ..."+c.url.slice(-17)+") masih kode lama. Buka alamat itu di Chrome: harus tertulis v5. Kalau tidak, Deploy > Manage deployments > pensil > New version.":j.pesan)}catch(e){jawab="Tidak bisa menghubungi server. Periksa internet."}
   obrol.push({role:"assistant",content:jawab});tunggu=false;if(tab==="bantuan")main()},
  buka(i,a){antre.buka.add(i);a.textContent="✓ Dibuka"},
  waGuru(){const w=normWA($v("waG"));if(w.length<10||w.length>15){toast("Nomor WA tidak valid.");return}const id="G-"+S.currentUser.code;S.nowa=(S.nowa||[]).filter(x=>x.id!==id).concat({id,wa:w});save();main();toast("Nomor WA tersimpan.")},
