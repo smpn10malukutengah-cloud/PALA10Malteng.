@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Absensi QR SMPN 10 Maluku Tengah",
-  "short_name": "Absensi QR",
-  "description": "Absensi kartu QR siswa dengan kabar kehadiran otomatis ke WhatsApp orang tua.",
+  "name": "PALA10 SMPN 10 Maluku Tengah",
+  "short_name": "PALA10",
+  "description": "PALA10, Sekolah dalam Genggaman: kehadiran, nilai, jadwal, pengumuman, dan kabar untuk orang tua.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./index.html",

@@ -1,7 +1,7 @@
 /* Service worker Absensi QR. Naikkan nomor versi saat berkas aplikasi diperbarui. */
-const V = "absensi-qr-v9.9.2";
+const V = "absensi-qr-v10.3.0";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "panduan-instal.html",
-  "icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "logo-sekolah.png"];
+  "icon-192.png","logo-pala10.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "logo-sekolah.png"];
 const CDN = [
   "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"

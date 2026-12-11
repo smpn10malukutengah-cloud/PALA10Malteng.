@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0284c7">
-<meta name="description" content="Absensi QR SMPN 10 Maluku Tengah: scan kartu QR siswa, kabar kehadiran otomatis ke WhatsApp orang tua.">
+<meta name="description" content="PALA10 SMPN 10 Maluku Tengah: scan kartu QR siswa, kabar kehadiran otomatis ke WhatsApp orang tua.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Absensi QR">
-<title>Absensi QR SMPN 10 Maluku Tengah</title>
+<meta name="apple-mobile-web-app-title" content="PALA10">
+<title>PALA10 SMPN 10 Maluku Tengah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -272,7 +272,7 @@ body[data-role=wali][data-page]{--a1:#9a3412;--a2:#c2410c;--a3:#fde047}
  <div class="lc">
   <div class="row" style="flex-wrap:nowrap;margin-bottom:14px">
    <div id="lLogo" class="logo">QR</div>
-   <div><div id="lSub" data-l="sub" class="mu" style="font-weight:700;color:#0369a1"></div><h1 id="lTitle" data-l="title" style="font-size:19px;line-height:1.25"></h1></div>
+   <div><div id="lSub" data-l="sub" class="mu" style="font-weight:700;color:#0369a1"></div><h1 id="lTitle" data-l="title" style="font-size:19px;line-height:1.25"></h1><div style="font-style:italic;font-size:13px">Sekolah dalam Genggaman</div></div>
   </div>
   <div id="lToon" data-l="toon" style="text-align:center;margin-bottom:8px"></div><p class="mu" data-l="desc" style="margin-bottom:14px">Masuk dengan kode akses dari Administrator. Orang tua menerima kabar kehadiran lewat WhatsApp tanpa memasang aplikasi.</p>
   <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
@@ -284,7 +284,7 @@ body[data-role=wali][data-page]{--a1:#9a3412;--a2:#c2410c;--a3:#fde047}
    <button class="bp" data-l="btn" style="background:#0b4f6c">Masuk</button>
   </form>
   <p data-l="note" class="mu" style="margin-top:12px;text-align:center;display:none"></p><div id="quickWrap" style="display:none"><div id="quick"></div></div>
-  <p class="mu" style="margin-top:14px;text-align:center;font-size:11px;opacity:.7">Versi 9.6.1</p>
+  <p class="mu" style="margin-top:14px;text-align:center;font-size:11px;opacity:.7">Versi 10.3.0</p>
  </div>
 </section>
 
@@ -345,7 +345,7 @@ const KEY="absensi_qr_smpn10_v4";
 const QG=["Absen yang rapi hari ini adalah bekal langkah besar murid Anda di masa depan.","Mengajar berarti menyalakan rasa ingin tahu dan menemani anak bertumbuh dengan sabar.","Ketelatenan Anda membuat setiap siswa merasa dilihat dan dihargai."];
 const QO=["Pendidikan anak paling kuat ketika rumah dan sekolah saling menguatkan.","Hadir setiap hari adalah langkah kecil menuju kebiasaan baik. Terima kasih telah mendampingi.","Setiap anak punya ritme bertumbuh sendiri. Dukungan hangat membuat mereka berani melangkah."];
 const D={currentUser:null,
- sp:{appName:"Absensi QR SMPN 10 Maluku Tengah",schoolName:"SMPN 10 Maluku Tengah",npsn:"60100110",address:"Maluku Tengah, Provinsi Maluku",year:"2026/2027",phone:"0852-5413-1495",principal:"",logo:""},
+ sp:{appName:"PALA10 SMPN 10 Maluku Tengah",schoolName:"SMPN 10 Maluku Tengah",npsn:"60100110",address:"Maluku Tengah, Provinsi Maluku",year:"2026/2027",phone:"0852-5413-1495",principal:"",logo:""},
  set:{theme:"auto",motion:true,conn:"online",demo:false},
  users:[["ADM-01","admin123","Sheti DJ. Karto","admin"]].map(u=>({code:u[0],pass:u[1],name:u[2],role:u[3],active:true,nis:u[0]==="SIS-01"?"2026001":undefined,childName:u[0]==="ORT-01"?"Nadia Lestari":undefined})),
  students:[],
@@ -849,7 +849,7 @@ function repDel(id){const x=S.reports.find(r=>r.id===id);if(!x||!repMine(x))retu
 </script>
 <noscript><p style="padding:20px">Aplikasi ini membutuhkan JavaScript.</p></noscript>
 <script>
-/* Absensi QR SMPN 10 Maluku Tengah — fitur tambahan versi final (v5) */
+/* PALA10 SMPN 10 Maluku Tengah — fitur tambahan versi final (v5) */
 (function(){
 const VER="5.0";
 const X=window.X={};
@@ -1176,8 +1176,8 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 window.addEventListener("appinstalled",()=>{dp=null;toast("Aplikasi terpasang di layar utama.");const b=$("instBtn");if(b)b.remove();const l=$("instLogin");if(l)l.remove()});
 document.body.insertAdjacentHTML("beforeend",'<div id="pasang" class="mb"><div class="mx"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Pasang di HP</h2><button class="bs sm" onclick="closeM(\'pasang\')">Tutup</button></div><div id="pasangBody"></div></div></div><div id="updBar" role="status"><span>Versi baru siap dipakai.</span><button class="bp sm" id="updBtn">Muat ulang</button></div>');
 $("pasang").addEventListener("click",e=>{if(e.target===$("pasang"))closeM("pasang")});
-const stepsA=["Buka alamat aplikasi di <b>Chrome</b>.","Ketuk tombol menu <b>⋮</b> di pojok kanan atas.","Pilih <b>Instal aplikasi</b> (di sebagian HP tertulis <b>Tambahkan ke layar utama</b>).","Ketuk <b>Instal</b> pada kotak yang muncul.","Buka aplikasi dari ikon <b>Absensi QR</b> di layar utama."];
-const stepsI=["Buka alamat aplikasi di <b>Safari</b> (bukan Chrome).","Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah layar.","Gulir, lalu pilih <b>Tambah ke Layar Utama</b>.","Ketuk <b>Tambah</b> di pojok kanan atas.","Buka aplikasi dari ikon <b>Absensi QR</b> di layar utama."];
+const stepsA=["Buka alamat aplikasi di <b>Chrome</b>.","Ketuk tombol menu <b>⋮</b> di pojok kanan atas.","Pilih <b>Instal aplikasi</b> (di sebagian HP tertulis <b>Tambahkan ke layar utama</b>).","Ketuk <b>Instal</b> pada kotak yang muncul.","Buka aplikasi dari ikon <b>PALA10</b> di layar utama."];
+const stepsI=["Buka alamat aplikasi di <b>Safari</b> (bukan Chrome).","Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah layar.","Gulir, lalu pilih <b>Tambah ke Layar Utama</b>.","Ketuk <b>Tambah</b> di pojok kanan atas.","Buka aplikasi dari ikon <b>PALA10</b> di layar utama."];
 const olist=a=>a.map((t,i)=>'<div class="stp"><i>'+(i+1)+'</i><div>'+t+'</div></div>').join("");
 X.openPasang=function(){
  const ios=isIOS();
@@ -1648,7 +1648,7 @@ css.textContent=`
 .li-salah{animation:liGoyang .4s}
 @media (prefers-reduced-motion:reduce){.li-salah{animation:none}.li-peran button{transition:none}}`;
 document.head.appendChild(css);
-const P=[["👩‍🏫","Guru","GRU-02","Isi absensi di menu Absen mengajar setiap masuk kelas."],["🧑‍🤝‍🧑","Wali kelas","WLI-01","Pantau kelas Anda dan hubungi orang tua."],["🏫","Kepala sekolah","KEP-01","Lihat rekap dan simpan sebagai PDF."],["📷","Petugas QR","PTG-01","Pindai kartu siswa saat datang dan pulang."],["🎒","Siswa / Ortu","SIS-1001","Lihat rekap kehadiran."],["🛠️","Admin","ADM-01","Kelola data siswa dan akun."]];
+const P=[["👩‍🏫","Guru","GRU-02","Isi absensi di menu Absen mengajar setiap masuk kelas."],["🧑‍🤝‍🧑","Wali kelas","WLI-01","Pantau kelas Anda dan hubungi orang tua."],["🏫","Kepala sekolah","KEP-01","Lihat rekap dan simpan sebagai PDF."],["📷","Petugas QR","PTG-01","Pindai kartu siswa saat datang dan pulang."],["🎒","Siswa / Ortu","SIS-1001","Lihat rekap kehadiran."],["🛠️","Admin","ADM-01","Kelola data siswa dan akun."],["🤝","Kesiswaan","KSW-01","Tindak lanjuti laporan siswa."]];
 form.insertAdjacentHTML("beforebegin",'<div class="li-sapa"><b id="liSapa"></b><span class="li-jam" id="liJam"></span></div><div class="li-peran" role="group" aria-label="Saya masuk sebagai">'+P.map((p,i)=>'<button type="button" aria-pressed="false" data-i="'+i+'"><span aria-hidden="true">'+p[0]+'</span>'+p[1]+'</button>').join("")+'</div><div class="li-tip" id="liTip" aria-live="polite"></div><button type="button" class="bs sm li-ganti li-tutup" id="liGanti">← Ganti peran</button>');
 const tombol=form.querySelector('[data-l="btn"]');
 tombol.insertAdjacentHTML("beforebegin",'<label class="li-ingat"><input type="checkbox" id="liIngat">Ingat kode akses di HP ini</label><div class="li-pesan" id="liPesan" role="alert" hidden></div>');
@@ -1929,7 +1929,7 @@ if(S.currentUser)render();
 <script>
 /* Sinkron data antar HP (laporan, nilai, catatan, UAS, pengumuman) lewat Google Sheet + Apps Script, dan fitur Pengumuman. */
 (function(){
-const COL=["reports","nilai","catatan","uas","pengumuman","kasus","jadwal","nowa"],KC="sinkron_cfg_v1",KM="sinkron_meta_v1";
+const COL=["reports","nilai","catatan","uas","pengumuman","kasus","jadwal","nowa","tugas","poin","izin"],KC="sinkron_cfg_v1",KM="sinkron_meta_v1";
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 S.pengumuman=S.pengumuman||[];
 const cfg=()=>{const c=J(KC,{});return c.url&&c.k?c:null};
@@ -2394,6 +2394,7 @@ window.X8={cariS(q){q=String(q).toLowerCase();const a=document.getElementById("a
 </style>
 <style>body[data-role=guru] .gfk,body[data-role=guru] .hd-tambah{display:none!important}</style>
 <style>
+#lLogo{background:#fff url(logo-pala10.png) center/contain no-repeat!important;font-size:0;width:72px!important;height:72px!important;flex:none}#lLogo *{visibility:hidden}
 .obrolan{border-radius:14px;overflow:hidden;border:1px solid var(--bd);display:flex;flex-direction:column;height:calc(100vh - 310px);height:calc(100dvh - 310px);min-height:300px}
 .obrolan .kepala{background:#075e54;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 12px}
 .obrolan .kepala div{flex:1}.obrolan .kepala button{background:transparent;color:#fff;border:0;width:auto;padding:6px}
@@ -2425,6 +2426,9 @@ tabs=function(r){
  if(["kepsek","wali"].includes(r))add("lapharian","Laporan harian & bulanan");
  if(["guru","wali","kepsek"].includes(r))add("kasus",r==="kepsek"?"Kesiswaan":"Lapor kesiswaan");
  t=t.filter(x=>x.id!=="info");add("umum","Pengumuman");
+ if(["guru","wali","siswa","ortu"].includes(r))add("tugas","Tugas & PR");
+ if(r!=="petugas")add("poin","Poin siswa");
+ if(["ortu","wali","admin"].includes(r))add("izin","Izin & sakit");
  if(!["siswa","ortu"].includes(r))add("bantuan","Tanya AI");
  if(["admin","siswa","ortu"].includes(r))add("jadwal","Jadwal pelajaran");
  return t};
@@ -2567,9 +2571,53 @@ function pisahAkun(m){
  saring();
 }
 V97.akt=k=>{akT=k;saring()};V97.akq=q=>{akQ=q.trim().toLowerCase();saring()};
+/* v10.2 siswa */
+const anak=()=>S.students.find(x=>x.nis===S.currentUser.nis)||{};
+const keluarga=()=>["siswa","ortu"].includes(role());
+const pilih=()=>sel("pS",scoped().map(s=>s.nis+" - "+s.name+" ("+s.cls+")"));
+const isian=(id,ph,type)=>'<input id="'+id+'" type="'+(type||"text")+'" placeholder="'+ph+'">';
+const nama=n=>(S.students.find(x=>x.nis===n)||{}).name||n;
+const kosong='<p class="mu">Belum ada.</p>';
+const urlP=()=>localStorage.getItem("p10_url")||"";
+const portal=async o=>(await fetch(urlP(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({aksi:"portal"},o))})).json();
+const baruS=(k,o)=>{S[k]=S[k]||[];S[k].unshift(Object.assign({id:k+"-"+Date.now(),oleh:S.currentUser.name},o));save();main();toast("Tersimpan.")};
+Object.assign(V,{
+tugas(){const L=(S.tugas||[]).filter(x=>!keluarga()||x.cls===anak().cls);
+ return (keluarga()?"":card('<h3>Beri tugas</h3>'+sel("tK",[...new Set(scoped().map(s=>s.cls))].sort())+isian("tM","Mata pelajaran")+'<textarea id="tI" rows="2" placeholder="Uraian tugas"></textarea><label>Tenggat'+isian("tT","","date")+'</label>'+btn("V97.tugas()","Kirim")))+
+ card('<h3>Tugas dan PR</h3>'+(L.map(x=>'<p><b>'+esc(x.cls+" • "+x.mapel)+'</b><br>'+esc(x.isi)+'<br><span class="mu">Tenggat '+esc(x.tenggat+" • "+x.oleh)+'</span></p>'+(x.oleh===S.currentUser.name?btn("V97.buangS('tugas','"+esc(x.id)+"')","Hapus","bs"):"")).join("")||kosong))},
+poin(){const L=(S.poin||[]).filter(x=>!keluarga()||x.nis===S.currentUser.nis),T={};L.forEach(x=>{const t=T[x.nis]=T[x.nis]||{Prestasi:0,Pelanggaran:0};t[x.jenis]+=x.nilai});
+ return (["guru","wali","kesiswaan"].includes(role())?card('<h3>Catat poin</h3>'+pilih()+sel("pJ",["Pelanggaran","Prestasi"])+isian("pN","Jumlah poin","number")+isian("pK","Keterangan")+btn("V97.poin()","Simpan")):"")+
+ card('<h3>Total poin</h3>'+(Object.entries(T).map(([n,t])=>'<p><b>'+esc(nama(n))+'</b>: prestasi '+t.Prestasi+', pelanggaran '+t.Pelanggaran+'</p>').join("")||kosong))+
+ card('<h3>Rincian</h3>'+(L.map(x=>'<p>'+esc(x.tgl+" • "+nama(x.nis)+" • "+x.jenis+" "+x.nilai)+'<br><span class="mu">'+esc(x.ket+" • "+x.oleh)+'</span></p>'+(x.oleh===S.currentUser.name?btn("V97.buangS('poin','"+esc(x.id)+"')","Hapus","bs"):"")).join("")||kosong))},
+izin(){const ids=new Set(scoped().map(s=>s.nis)),L=(S.izin||[]).filter(x=>keluarga()?x.nis===S.currentUser.nis:ids.has(x.nis));
+ return (role()==="ortu"?card('<h3>Ajukan izin atau sakit</h3>'+sel("iJ",["Izin","Sakit"])+isian("iT","","date")+isian("iA","Alasan")+btn("V97.izin()","Kirim")):"")+
+ card('<h3>Pengajuan</h3>'+(L.map(x=>'<p><b>'+esc(nama(x.nis)+" • "+x.jenis+" • "+x.tgl)+'</b><br>'+esc(x.alasan)+'<br><span class="mu">'+esc(x.status)+'</span></p>'+(!keluarga()&&x.status==="Menunggu"?btn("V97.putus('"+esc(x.id)+"',1)","Setujui")+" "+btn("V97.putus('"+esc(x.id)+"',0)","Tolak","bs"):"")).join("")||kosong))}
+});
+Object.assign(V97,{
+ tugas(){const m=$v("tM").trim(),i=$v("tI").trim(),t=$v("tT");if(!m||!i||!t){toast("Lengkapi tugas.");return}baruS("tugas",{cls:$v("tK"),mapel:m,isi:i,tenggat:t})},
+ poin(){const n=Number($v("pN")),k=$v("pK").trim();if(!(n>0)||!k||!$v("pS")){toast("Lengkapi poin.");return}baruS("poin",{nis:$v("pS").split(" - ")[0],jenis:$v("pJ"),nilai:n,ket:k,tgl:hr()})},
+ buangS(k,id){if(!confirm("Hapus?"))return;S[k]=S[k].filter(x=>x.id!==id);save();main()},
+ async izin(){const o={jenis:$v("iJ"),tgl:$v("iT"),alasan:$v("iA").trim()};if(!o.tgl||!o.alasan){toast("Isi tanggal dan alasan.");return}
+  if(!S.portal){baruS("izin",Object.assign({nis:S.currentUser.nis,status:"Menunggu"},o));return}
+  if(!sandi){toast("Keluar lalu masuk lagi.");return}
+  try{const j=await portal({kode:S.currentUser.code,sandi,izin:o});if(!j.ok){toast(j.pesan);return}S.izin=j.data.izin;save();main();toast("Pengajuan terkirim.")}catch(e){toast("Tidak ada koneksi.")}},
+ putus(id,ya){const x=S.izin.find(y=>y.id===id);x.status=(ya?"Disetujui":"Ditolak")+" oleh "+S.currentUser.name;
+  if(ya){S.hist=S.hist||{};(S.hist[x.tgl]=S.hist[x.tgl]||{})[x.nis]=x.jenis+"|-";const s=S.students.find(y=>y.nis===x.nis);if(s&&x.tgl===hr())Object.assign(s,{status:x.jenis,time:"-",note:x.alasan})}save();main()},
+ tautan(){let c;try{c=JSON.parse(localStorage.getItem("sinkron_cfg_v1"))}catch(e){}if(!c||!c.url){toast("Isi dulu Pengaturan > Sinkron.");return}
+  const t=location.origin+location.pathname+"?s="+encodeURIComponent(c.url);prompt("Salin dan kirim tautan ini ke orang tua/siswa:",t)}
+});
+/* tautan hanya diterima untuk server Google Apps Script */
+const sq=new URLSearchParams(location.search).get("s");if(sq&&sq.startsWith("https://script.google.com/"))localStorage.setItem("p10_url",sq);
+const _lg2=login;login=async function(c,p){
+ if(urlP()&&!localStorage.getItem("sinkron_cfg_v1")&&/^(ORT|SIS)-/i.test(c)){
+  try{const j=await portal({kode:c,sandi:p});if(!j.ok){toast(j.pesan);return}Object.assign(S,j.data,{portal:true});save()}catch(e){toast("Tidak ada koneksi. Menampilkan data terakhir.")}}
+ sandi=p;return _lg2(c,p)};
+const gantiNama=()=>{if(/^Absensi\s*QR/.test(S.sp.appName))S.sp.appName="PALA10 SMPN 10 Maluku Tengah"};
+gantiNama();
 const _m=main;
 main=function(){
  pakaiWA();
+ gantiNama();
  const m=document.getElementById("main"),r=role();
  if(V[tab]&&tabs(r).some(x=>x.id===tab)){document.body.setAttribute("data-page",tab);m.innerHTML=V[tab]();return}
  _m();
@@ -2579,6 +2627,7 @@ main=function(){
  if(r==="petugas"&&tab==="scan"){const L=act().filter(s=>s.status);m.insertAdjacentHTML("beforeend",'<div class="v97">'+card('<h3>Akhiri / perbaiki absen</h3><div class="row">'+btn("V97.selesai()","Selesai Absen")+btn("V97.hapus()","Hapus laporan hari ini","bs")+'</div>'+L.map(s=>'<div class="row" style="justify-content:space-between"><span>'+esc(s.name+" • "+s.status)+'</span>'+btn("V97.hapus('"+esc(s.nis)+"')","Hapus","bs")+'</div>').join(""))+'</div>')}
  if(["guru","wali","petugas","kepsek"].includes(r)&&tab==="pengaturan")top(card('<h3>Nomor WA saya</h3><input id="waG" inputmode="tel" placeholder="08..." value="'+esc(waSaya(S.currentUser.code))+'">'+btn("V97.waGuru()","Simpan nomor")));
  if(r==="guru"&&tab==="nilai")nilaiATP(m);
+ if(r==="admin"&&tab==="akun")top(card(btn("V97.tautan()","Tautan untuk orang tua & siswa")));
  if(r==="admin"&&tab==="akun")pisahAkun(m);
  if(r==="admin"&&tab==="akun")top(card('<h3>Buat akun otomatis</h3><div class="row">'+btn("V97.pdf('ortu')","Buat akun orang tua + unduh PDF")+btn("V97.pdf('siswa')","Buat akun siswa + unduh PDF","bs")+'</div>'));
  if(r==="wali"&&tab==="walidash"){snap();const L=scoped().filter(s=>alpa(s.nis)>=3);if(L.length)top('<div class="card" style="margin-bottom:14px;border:2px solid #dc2626"><h3 style="color:#dc2626">🔴 Tanda merah: segera hubungi</h3>'+L.map(s=>'<div class="row">'+esc(s.name)+' • tidak hadir '+alpa(s.nis)+'x (30 hari) '+btn("wlHubungi('"+esc(s.nis)+"')","Hubungi")+'</div>').join("")+'</div>')}
